@@ -1,8 +1,7 @@
 node_modules/
 dist/
 *.log
-smoke.json
-index-only.json
+benchmarks/local/
 fixtures/
 
 release/

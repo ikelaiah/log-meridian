@@ -10,9 +10,9 @@ Log Meridian helps you investigate large logs in your browser. Follow a transact
 
 **Before opening private logs**, select **Local only** in the header or **Review data handling** in the sidebar. Both the demo and the offline viewer explain processing, optional browser storage, exports and cleanup. The demo runs on GitHub Pages. For sensitive work, use a verified offline copy in a dedicated browser profile.
 
-[![Try the missing payment investigation with six adjusted events and the original ledger record](missing-payment.png)](https://ikelaiah.github.io/log-meridian/)
+[![Try the missing payment investigation with six adjusted events and the original ledger record](docs/missing-payment.png)](https://ikelaiah.github.io/log-meridian/)
 
-[Sample walkthrough](#the-missing-payment) · [Trace all files](#trace-all-files) · [Browser libraries](#browser-libraries) · [Reuse indexes](#reuse-local-indexes) · [Prepare a report](#prepare-an-investigation-report) · [Write a profile](PARSER-GUIDE.md) · [Security](SECURITY.md) · [Contribute](CONTRIBUTING.md)
+[Sample walkthrough](#the-missing-payment) · [Trace all files](#trace-all-files) · [Browser libraries](#browser-libraries) · [Reuse indexes](#reuse-local-indexes) · [Prepare a report](#prepare-an-investigation-report) · [Write a profile](docs/PARSER-GUIDE.md) · [Security](SECURITY.md) · [Contribute](CONTRIBUTING.md)
 
 ## Start an offline investigation
 
@@ -20,7 +20,7 @@ Download the standalone HTML or extract the offline ZIP from the [v1.0.0-rc.2 re
 
 Open [Log-Meridian.html](Log-Meridian.html) in Chrome or Edge. Confirm the tab title shows **v1.0.0-rc.2** and **Local only** identifies a **Local file**. The standalone file includes its workers, libraries and license notices. No installation, local web server or internet connection is required. Open or drop files onto the viewer to replace the examples.
 
-For static hosting, serve `Log-Meridian.html` as the site's index. The source tree's original `index.html` opens the LM-001 engineering lab.
+For static hosting, serve `Log-Meridian.html` as the site's index. The root `index.html` opens the LM-001 engineering lab.
 
 Start with one record and use **Timeline → Trace selected → Trace all files** to follow identifiers into other systems. Review the field-by-field explanation and coverage before drawing conclusions.
 
@@ -34,7 +34,7 @@ Press **B** to bookmark evidence, **N** to add a note and **R** to prepare an of
 
 Open a file, choose **Parser** and compare the detection reason with a few raw records. For an interleaved file choose **Mixed lines** if the opening sample shows only one format. Select **Fields** to inspect `logFormat`. Use **Search & analyze** with `logFormat` equals `iis` and `sc-status` >= `500` to find failed IIS requests. Select a result to inspect the original evidence.
 
-The [parser guide](PARSER-GUIDE.md#check-a-dedicated-parser) explains XML paths, changing W3C columns, web access layouts, Syslog fields and mixed timestamps. Existing version 1 profiles still work. Profiles using new format names need this build or later.
+The [parser guide](docs/PARSER-GUIDE.md#check-a-dedicated-parser) explains XML paths, changing W3C columns, web access layouts, Syslog fields and mixed timestamps. Existing version 1 profiles still work. Profiles using new format names need this build or later.
 
 ### The missing payment
 
@@ -257,6 +257,8 @@ The list is virtualised. It shows a short prefix of each line and the detail pan
 
 Use Node 22+ and npm. Run `npm ci`, then `npm run build` to check both TypeScript targets and bundle the offline HTML. esbuild is used only at build time. To serve on a static host, publish the standalone HTML as the site's index. The host must allow the bundled inline script and Blob workers.
 
+Published measurements live in `benchmarks/results/`. New benchmark runs write to `benchmarks/local/` by default and replace the previous local report of the same name. Set `LM_REPORT` for benchmarks or `LM_REPLAY` for replay scripts to choose a different output file.
+
 - `npm test` builds and runs engine, paging, parser, time, correlation, scan, query, ordering, workspace, index reuse, report and analysis tests.
 - `npm run bench:performance` measures JSONL at 100 MiB, 1 GiB, 5 GiB and 10 GiB. Add `-- --mixed` for mixed records or `-- --quick` for 100 MiB only. Allow 13 GiB free for a full run. Choose a fresh `LM_REPORT` path for each run. See [Contributing](CONTRIBUTING.md#verification-and-packaging) to compare builds on the same files.
 - `npm run bench:mixed` checks mixed log parsing, row and byte navigation, format filters, durations and result navigation at 100 MiB and 10 GiB. Set `LM_REPORT` to a fresh filename. Use `-- --quick` for 100 MiB only or `-- --intermediate` for 1 GiB and 5 GiB.
@@ -264,20 +266,20 @@ Use Node 22+ and npm. Run `npm ci`, then `npm run build` to check both TypeScrip
 - `npm run bench:whole-trace` runs a two-link investigation across three files at each size. Add `-- --mixed` for mixed logs. Large mixed files can take several minutes per pass. Use a fresh `LM_REPORT` path and allow at least 13 GiB free.
 - `npm run bench:indexes` saves indexes, reloads, verifies the source, restores an annotated bookmark and repeats both searches at all four sizes. Add `-- --mixed` for interleaved logs or `-- --quick` for 100 MiB. Add `--sampled` after the argument separator to measure fast checks. Use a fresh `LM_REPORT` path. Allow at least 13 GiB free and enable IndexedDB for this test.
 - `npm run bench:report` measures three-record previews and verifies both downloads at all four sizes. Use `-- --mixed` for interleaved logs or `-- --quick` for 100 MiB. Use a fresh `LM_REPORT` path and allow 13 GiB free for the full run.
-- `npm run bench:workspace` repeats the JSONL performance ladder and saves, links and restores at 100 MiB and 10 GiB. Use `npm run build` then `node structured-bench.mjs --mixed --io --ladder --workspace` for mixed logs. Set `LM_REPORT` separately for each run. Allow 13 GiB free. Append `--quick` to the Node command for the 100 MiB check.
-- `npm run bench:scale` checks broad regex, unfiltered analysis, three filters and source jumps at 100 MiB and 10 GiB. Allow 13 GiB free. `npm run bench:order` indexes 100 MiB, 1 GiB, 5 GiB and 10 GiB, orders the largest file, checks result positions and verifies index removal. Allow at least 15 GiB free and a browser profile that allows IndexedDB. Both commands accept `-- --quick` for 100 MiB. Set `LM_REPORT` to a fresh path per run to preserve the supplied results. Leave `LM_FIXTURES` unset for automatic fixture creation and cleanup.
-- After building, run `node timestamp-bench.mjs` to compare query evaluation and full timeline interpretation on distinct synthetic UTC timestamps. Add `--browser` to run three offline browser passes. Set `LM_BASELINE` to an earlier standalone HTML file to compare builds and `LM_REPORT` to a new output path.
-- `npm run bench:analysis` measures the offline analysis workflow with 100 MiB and 10 GiB JSONL files. Use `-- --quick` for just 100 MiB. Set `LM_REPORT` to preserve the supplied measurements. Allow 13 GiB free for the full run.
-- `npm run bench:trace` adds partner files, transaction reconstruction and exact scans to the 100 MiB and 10 GiB timeline benchmark. Use `-- --quick` for the smaller run. After building, `node correlation-bench.mjs` measures labelled synthetic chains and noisy drift cases. Set `LM_REPORT` separately for each run to keep the supplied measurements.
-- `npm run bench:time` measures JSONL indexing, seeks and timeline windows using 100 MiB and 10 GiB synthetic files. Use `-- --quick` for only the small file. Set `LM_REPORT` to preserve the supplied results and allow at least 13 GiB of free space for the full run.
+- `npm run bench:workspace` repeats the JSONL performance ladder and saves, links and restores at 100 MiB and 10 GiB. Use `npm run build` then `node benchmarks/structured-bench.mjs --mixed --io --ladder --workspace` for mixed logs. Set `LM_REPORT` separately for each run. Allow 13 GiB free. Append `--quick` to the Node command for the 100 MiB check.
+- `npm run bench:scale` checks broad regex, unfiltered analysis, three filters and source jumps at 100 MiB and 10 GiB. Allow 13 GiB free. `npm run bench:order` indexes 100 MiB, 1 GiB, 5 GiB and 10 GiB, orders the largest file, checks result positions and verifies index removal. Allow at least 15 GiB free and a browser profile that allows IndexedDB. Both commands accept `-- --quick` for 100 MiB. Leave `LM_FIXTURES` unset for automatic fixture creation and cleanup.
+- After building, run `node benchmarks/timestamp-bench.mjs` to compare query evaluation and full timeline interpretation on distinct synthetic UTC timestamps. Add `--browser` to run three offline browser passes. Set `LM_BASELINE` to an earlier standalone HTML file to compare builds and `LM_REPORT` to a new output path.
+- `npm run bench:analysis` measures the offline analysis workflow with 100 MiB and 10 GiB JSONL files. Use `-- --quick` for just 100 MiB. Allow 13 GiB free for the full run.
+- `npm run bench:trace` adds partner files, transaction reconstruction and exact scans to the 100 MiB and 10 GiB timeline benchmark. Use `-- --quick` for the smaller run. After building, `node benchmarks/correlation-bench.mjs` measures labelled synthetic chains and noisy drift cases.
+- `npm run bench:time` measures JSONL indexing, seeks and timeline windows using 100 MiB and 10 GiB synthetic files. Use `-- --quick` for only the small file. Allow at least 13 GiB of free space for the full run.
 - `npm run test:viewer` exercises the standalone file in installed Chrome, including reload, relinking, cancellation, annotations, privacy controls and browser storage failures. Set `LM_BROWSER=msedge` for Edge.
-- `npm run bench:structured` generates 100 MiB and 10 GiB JSONL files and a 1 GiB multiline CSV. Allow at least 14 GiB free. Use `-- --quick` for a smaller run or `-- --csv-only` for three 1 GiB CSV passes. Set `LM_REPORT` to a separate path to keep the supplied measurements. Leave `LM_FIXTURES` unset to generate and remove temporary data.
-- `npm run bench:viewer -- --quick` measures a 100 MiB fixture and repeated close/reopen cycles. Omit `--quick` for a further 10 GiB run. Set `LM_REPORT` to a new JSON path to preserve the supplied results.
-- To reuse fixtures for the independent replay, run `node --input-type=module -e "import {generate} from './fixture.mjs'; import {writeFile,mkdir} from 'node:fs/promises'; await mkdir('fixtures'); for(const n of [100,10240]){const f=await generate('fixtures',n);await writeFile(f.path+'.json',JSON.stringify(f))}"`. Set `LM_FIXTURES` to that directory for the viewer benchmark. Run `node viewer-replay.mjs fixtures/10240.log` to repeat the chunk experiment and viewer ladder. Set `LM_REPLAY` to a new path to retain the original replay. These explicitly retained fixtures consume over 10 GiB until removed.
+- `npm run bench:structured` generates 100 MiB and 10 GiB JSONL files and a 1 GiB multiline CSV. Allow at least 14 GiB free. Use `-- --quick` for a smaller run or `-- --csv-only` for three 1 GiB CSV passes. Leave `LM_FIXTURES` unset to generate and remove temporary data.
+- `npm run bench:viewer -- --quick` measures a 100 MiB fixture and repeated close/reopen cycles. Omit `--quick` for a further 10 GiB run.
+- To reuse fixtures for the independent replay, run `node --input-type=module -e "import {generate} from './benchmarks/fixture.mjs'; import {writeFile,mkdir} from 'node:fs/promises'; await mkdir('fixtures'); for(const n of [100,10240]){const f=await generate('fixtures',n);await writeFile(f.path+'.json',JSON.stringify(f))}"`. Set `LM_FIXTURES` to that directory for the viewer benchmark. Run `node benchmarks/viewer-replay.mjs fixtures/10240.log` to repeat the chunk experiment and viewer ladder. These explicitly retained fixtures consume over 10 GiB until removed.
 
 ### Phase 15 measurements
 
-The [archived Phase 14 viewer](phase15-baseline.json) and [current viewer](phase15-mixed.json) opened the same 10 GiB mixed file in separate offline Chrome sessions on Windows. A [second run](phase15-repeat.json) repeated the full 10 GiB mixed test, then a [second Phase 14 run](phase15-control.json) repeated indexing, jumps and searches on the same file. The file contains 41,943,040 lines interleaving XML, IIS, access logs, Nginx errors, Syslog, JSONL and text. The [JSONL run](phase15-jsonl.json) used the same deterministic generator as [Phase 14](phase14-jsonl.json). Each 1 and 5 GiB input was a file-backed prefix of its 10 GiB source.
+The [archived Phase 14 viewer](benchmarks/results/phase15-baseline.json) and [current viewer](benchmarks/results/phase15-mixed.json) opened the same 10 GiB mixed file in separate offline Chrome sessions on Windows. A [second run](benchmarks/results/phase15-repeat.json) repeated the full 10 GiB mixed test, then a [second Phase 14 run](benchmarks/results/phase15-control.json) repeated indexing, jumps and searches on the same file. The file contains 41,943,040 lines interleaving XML, IIS, access logs, Nginx errors, Syslog, JSONL and text. The [JSONL run](benchmarks/results/phase15-jsonl.json) used the same deterministic generator as [Phase 14](benchmarks/results/phase14-jsonl.json). Each 1 and 5 GiB input was a file-backed prefix of its 10 GiB source.
 
 #### Transaction tracing after indexing
 
@@ -296,7 +298,7 @@ Each investigation started in a checkout log. A CSV record linked its transactio
 | JSONL 5 GiB | 213.6 ms | 19.94 MiB | 381 MiB | 20,971,517 |
 | JSONL 10 GiB | 1.32 s | 183.94 MiB | 427 MiB | 41,943,037 |
 
-On the same 10 GiB mixed file, trace time fell from 523.03 s to 1.56 s and 1.60 s. Source requests fell from 20 GiB plus 386 bytes to 83.94 MiB in each run, a 99.59% reduction. All three runs reached row 41,943,037. The earlier [Phase 14 mixed benchmark](phase14-mixed.json) took 380.88 s. The difference between those two Phase 14 timings illustrates why requested bytes matter alongside wall time.
+On the same 10 GiB mixed file, trace time fell from 523.03 s to 1.56 s and 1.60 s. Source requests fell from 20 GiB plus 386 bytes to 83.94 MiB in each run, a 99.59% reduction. All three runs reached row 41,943,037. The earlier [Phase 14 mixed benchmark](benchmarks/results/phase14-mixed.json) took 380.88 s. The difference between those two Phase 14 timings illustrates why requested bytes matter alongside wall time.
 
 #### Viewing, indexing and search
 
@@ -325,7 +327,7 @@ These synthetic transactions use selective identifiers. Common values, dense fil
 
 ### Phase 14 measurements
 
-The [first JSONL run](phase14-jsonl.json), [JSONL repeat](phase14-repeat.json) and [mixed run](phase14-mixed.json) used offline Chrome on Windows. Each run checked 284 random and boundary jumps with parsed field, ID and byte offset assertions. The 1 and 5 GiB inputs were file-backed prefixes. Each 10 GiB source contained 41,943,040 lines. The mixed file interleaved XML, IIS, web access, Nginx errors, Syslog, JSONL and text.
+The [first JSONL run](benchmarks/results/phase14-jsonl.json), [JSONL repeat](benchmarks/results/phase14-repeat.json) and [mixed run](benchmarks/results/phase14-mixed.json) used offline Chrome on Windows. Each run checked 284 random and boundary jumps with parsed field, ID and byte offset assertions. The 1 and 5 GiB inputs were file-backed prefixes. Each 10 GiB source contained 41,943,040 lines. The mixed file interleaved XML, IIS, web access, Nginx errors, Syslog, JSONL and text.
 
 #### Initial viewing and search
 
@@ -367,7 +369,7 @@ Trace time starts at **Trace all files** after indexing and opening the timeline
 | Mixed 5 GiB | 196.75 s | 10240.00 MiB | 706 MiB | 20,971,517 |
 | Mixed 10 GiB | 380.88 s | 20480.00 MiB | 539 MiB | 41,943,037 |
 
-The [Phase 13 replay](phase14-baseline.json) ran first on identical JSONL files. At 10 GiB, it indexed in 94.27 s with a 489 MiB sampled peak, 41.2 ms jump p95 and a 6.66 s selective search. The two Phase 14 runs indexed in 90.38 and 119.47 s with 618 and 577 MiB peaks. Jump p95 was 31.6 and 41.7 ms. The initial 1 and 5 GiB index times of 42.71 and 78.04 s dropped to 14.40 and 43.50 s on repeat, compared with 11.52 and 43.87 s in the replay. The 1 GiB case remained below the 75 MiB/s target. The source byte counts for both JSONL searches were identical across the three runs.
+The [Phase 13 replay](benchmarks/results/phase14-baseline.json) ran first on identical JSONL files. At 10 GiB, it indexed in 94.27 s with a 489 MiB sampled peak, 41.2 ms jump p95 and a 6.66 s selective search. The two Phase 14 runs indexed in 90.38 and 119.47 s with 618 and 577 MiB peaks. Jump p95 was 31.6 and 41.7 ms. The initial 1 and 5 GiB index times of 42.71 and 78.04 s dropped to 14.40 and 43.50 s on repeat, compared with 11.52 and 43.87 s in the replay. The 1 GiB case remained below the 75 MiB/s target. The source byte counts for both JSONL searches were identical across the three runs.
 
 The 10 GiB JSONL traces took 0.93 and 1.28 s after indexing. The block directory ruled out most file regions and the worker requested 183.94 MiB in each run. The mixed parser can decode or derive values that block summaries do not capture. Both passes read the entire mixed source. The 10 GiB mixed trace took 380.88 s (6 min 21 s) with 20 GiB of source reads plus 386 bytes from the two smaller files. Its sampled peak was 539 MiB. The 5 GiB mixed trace had the highest sampled peak at 706 MiB. The 10 GiB mixed file indexed in 110.58 s at 92.6 MiB/s, with 47.7 ms jump p95. The mixed benchmark used independently generated files and has no same-file Phase 13 replay.
 
@@ -375,7 +377,7 @@ These synthetic IDs were selective. More common values, different mappings and m
 
 ### Phase 13 measurements
 
-The [JSONL run](phase13-jsonl.json) and [mixed-format run](phase13-mixed.json) used the offline viewer in Chrome on Windows. Each used a 100 MiB file and a 10 GiB file. Each 10 GiB file contained 41,943,040 lines. The intermediate sizes used file-backed prefixes. The mixed file interleaves XML, IIS, web access, Nginx errors, Syslog, JSONL and text. The harness verified 284 random and boundary jumps per format, checking IDs, parsed fields and byte offsets. It also checked a literal Find for the last ID.
+The [JSONL run](benchmarks/results/phase13-jsonl.json) and [mixed-format run](benchmarks/results/phase13-mixed.json) used the offline viewer in Chrome on Windows. Each used a 100 MiB file and a 10 GiB file. Each 10 GiB file contained 41,943,040 lines. The intermediate sizes used file-backed prefixes. The mixed file interleaves XML, IIS, web access, Nginx errors, Syslog, JSONL and text. The harness verified 284 random and boundary jumps per format, checking IDs, parsed fields and byte offsets. It also checked a literal Find for the last ID.
 
 #### Viewing and running saved queries
 
@@ -407,15 +409,15 @@ The harness saved the active parser profile, changed the draft to raw lines and 
 | Mixed 5 GiB | 140.0 ms | 110.5 ms | 175.0 ms | 126.8 ms | 0 | 1.0 ms |
 | Mixed 10 GiB | 148.5 ms | 119.5 ms | 177.1 ms | 155.2 ms | 0 | 1.2 ms |
 
-The checksum-verified [Phase 12 replay](phase13-baseline.json) ran first on the same JSONL files. At 10 GiB the replay indexed in 133.55 s, with 570 MiB peak, 42.7 ms jump p95 and 7.40 s selective search. Phase 13 indexed in 95.41 s, with 601 MiB peak, 31.7 ms jump p95 and 6.71 s search. Other sizes varied in the opposite direction. At 1 GiB, indexing took 15.73 s versus 11.23 s in the replay. At 5 GiB it took 50.92 s versus 43.99 s. Both viewers requested the same source byte counts for the searches at all four sizes. The indexing and search workers are unchanged. These comparisons do not establish a general speed improvement.
+The checksum-verified [Phase 12 replay](benchmarks/results/phase13-baseline.json) ran first on the same JSONL files. At 10 GiB the replay indexed in 133.55 s, with 570 MiB peak, 42.7 ms jump p95 and 7.40 s selective search. Phase 13 indexed in 95.41 s, with 601 MiB peak, 31.7 ms jump p95 and 6.71 s search. Other sizes varied in the opposite direction. At 1 GiB, indexing took 15.73 s versus 11.23 s in the replay. At 5 GiB it took 50.92 s versus 43.99 s. Both viewers requested the same source byte counts for the searches at all four sizes. The indexing and search workers are unchanged. These comparisons do not establish a general speed improvement.
 
-The first mixed 10 GiB run took 195.79 s, below the 75 MiB/s target at 52.3 MiB/s. A separate [Phase 12 replay](phase13-mixed-baseline.json) and [Phase 13 repeat](phase13-mixed-repeat.json) ran sequentially on one newly generated mixed file. Indexing took 139.91 s and 129.89 s respectively (73.2 and 78.8 MiB/s), with 452 and 461 MiB sampled peaks. Jump p95 was 47.4 and 45.1 ms. The selective query took 5.43 and 3.87 s, each requesting 373,227,520 source bytes. Find requested 92,209,162 bytes in each run. The repeat cleared the target, but throughput varied substantially. The embedded viewer and query worker scripts were byte-identical across builds. Running second may have benefited Phase 13.
+The first mixed 10 GiB run took 195.79 s, below the 75 MiB/s target at 52.3 MiB/s. A separate [Phase 12 replay](benchmarks/results/phase13-mixed-baseline.json) and [Phase 13 repeat](benchmarks/results/phase13-mixed-repeat.json) ran sequentially on one newly generated mixed file. Indexing took 139.91 s and 129.89 s respectively (73.2 and 78.8 MiB/s), with 452 and 461 MiB sampled peaks. Jump p95 was 47.4 and 45.1 ms. The selective query took 5.43 and 3.87 s, each requesting 373,227,520 source bytes. Find requested 92,209,162 bytes in each run. The repeat cleared the target, but throughput varied substantially. The embedded viewer and query worker scripts were byte-identical across builds. Running second may have benefited Phase 13.
 
 Browser load, file caching and disk contention were uncontrolled. Memory sampling at 250 ms intervals can miss brief peaks. Treat individual timings as observations on synthetic files. The library tests also checked persistence across a page reload, import conflicts, invalid versions and cleanup in offline Chrome and Edge.
 
 ### Phase 12 measurements
 
-The [JSONL fast-check benchmark](phase12-fast.json) and [mixed benchmark](phase12-mixed.json) ran in offline Chrome on Windows. Each used a 100 MiB file and a 10 GiB file. Each 10 GiB file had 41,943,040 lines. The 1 and 5 GiB cases used file-backed prefixes. The harness verified 284 random and boundary jumps per format, including row IDs, parsed fields and byte offsets. It also verified the selective query and a literal Find for the last ID.
+The [JSONL fast-check benchmark](benchmarks/results/phase12-fast.json) and [mixed benchmark](benchmarks/results/phase12-mixed.json) ran in offline Chrome on Windows. Each used a 100 MiB file and a 10 GiB file. Each 10 GiB file had 41,943,040 lines. The 1 and 5 GiB cases used file-backed prefixes. The harness verified 284 random and boundary jumps per format, including row IDs, parsed fields and byte offsets. It also verified the selective query and a literal Find for the last ID.
 
 #### Initial viewing and search
 
@@ -451,7 +453,7 @@ Cache is the serialized index payload, excluding the workspace JSON and browser 
 
 #### Full verification
 
-The [full verification run](phase12-jsonl.json) used the same JSONL files before fast checks were added. Full verification fingerprints every byte on both save and reopen. Both modes retain the same search filters. IndexedDB write timing was added after this run.
+The [full verification run](benchmarks/results/phase12-jsonl.json) used the same JSONL files before fast checks were added. Full verification fingerprints every byte on both save and reopen. Both modes retain the same search filters. IndexedDB write timing was added after this run.
 
 | JSONL | Initial index | Save | Reopen | Search after reuse | Find after reuse |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -460,11 +462,11 @@ The [full verification run](phase12-jsonl.json) used the same JSONL files before
 | 5 GiB | 50.32 s | 130.12 s | 59.60 s | 1.04 s | 167.5 ms |
 | 10 GiB | 114.70 s | 108.68 s | 137.35 s | 8.04 s | 968.9 ms |
 
-The [Phase 11 viewer replay](phase12-baseline.json) rebuilt the same 10 GiB JSONL investigation in 108.78 s after linking. The full check took 137.35 s on its first run. Saving a full index added 108.68 s, so this run had no break-even point. The [5 GiB repeat](phase12-repeat.json) indexed in 91.76 s, saved in 60.00 s and reopened in 55.00 s. In that repeat, only 21.7 ms of the save elapsed from the browser write status to confirmation. The first 5 GiB save was much slower. The measurements do not isolate the cause.
+The [Phase 11 viewer replay](benchmarks/results/phase12-baseline.json) rebuilt the same 10 GiB JSONL investigation in 108.78 s after linking. The full check took 137.35 s on its first run. Saving a full index added 108.68 s, so this run had no break-even point. The [5 GiB repeat](benchmarks/results/phase12-repeat.json) indexed in 91.76 s, saved in 60.00 s and reopened in 55.00 s. In that repeat, only 21.7 ms of the save elapsed from the browser write status to confirmation. The first 5 GiB save was much slower. The measurements do not isolate the cause.
 
 For a trusted immutable 10 GiB JSONL file, fast checks saved and reopened in 0.38 s combined after indexing, excluding file selection. In this workload the first reopen covered the extra cost of saving. The worker requested 4,390,656 source bytes through restoring the selected row, versus 10,737,614,592 with full verification. These counts measure requested slices. Physical disk traffic can differ. Fresh indexing took 102.06 s, compared with 108.46 s in the Phase 11 replay. Jump p95 was 31.5 ms versus 46.8 ms and initial selective search was 6.90 s versus 8.10 s. Search timing is sensitive to which pages are already in memory.
 
-The first 10 GiB mixed pass took 157.83 s to index, below the 75 MiB/s target at 64.9 MiB/s. Phase 11 had previously taken 100.63 s on a separately generated file. To investigate, the [Phase 11 replay](phase12-mixed-baseline.json) and [Phase 12 repeat](phase12-mixed-repeat.json) ran sequentially on the same new 10 GiB mixed file. They indexed in 136.73 s and 104.65 s respectively, with jump p95 of 34.6 ms and 31.7 ms. The selective query took 2.79 s and 2.80 s. Both requested 373,227,520 source bytes. The repeat reopened with fast checks in 0.21 s. The initial slowdown did not recur in this comparison. Running second may have benefited the new build.
+The first 10 GiB mixed pass took 157.83 s to index, below the 75 MiB/s target at 64.9 MiB/s. Phase 11 had previously taken 100.63 s on a separately generated file. To investigate, the [Phase 11 replay](benchmarks/results/phase12-mixed-baseline.json) and [Phase 12 repeat](benchmarks/results/phase12-mixed-repeat.json) ran sequentially on the same new 10 GiB mixed file. They indexed in 136.73 s and 104.65 s respectively, with jump p95 of 34.6 ms and 31.7 ms. The selective query took 2.79 s and 2.80 s. Both requested 373,227,520 source bytes. The repeat reopened with fast checks in 0.21 s. The initial slowdown did not recur in this comparison. Running second may have benefited the new build.
 
 The workload uses synthetic 256-byte records. Cache sizes depend on line lengths, record grouping and source count. File caching, browser load and storage contention were uncontrolled. Memory sampling can miss short peaks. A dash in the peak column means no sample fell within that operation. The 100 MiB JSONL run overlapped a separate short browser test. Repeated measurements can vary substantially.
 
@@ -476,7 +478,7 @@ The 1 GiB and 5 GiB inputs were file-backed prefixes. Each 10 GiB file contained
 
 #### JSON Lines
 
-[Full JSONL measurements](report-jsonl.json)
+[Full JSONL measurements](benchmarks/results/report-jsonl.json)
 
 | Size | Preview | Index | MiB/s | Peak | Jump p95 | Search | Find | Report | Read |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -485,11 +487,11 @@ The 1 GiB and 5 GiB inputs were file-backed prefixes. Each 10 GiB file contained
 | 5 GiB | 81.4 ms | 52.54 s | 97.4 | 427 MiB | 31.1 ms | 0.80 s | 176 ms | 68.5 ms | 96 KiB |
 | 10 GiB | 83.8 ms | 102.91 s | 99.5 | 585 MiB | 31.4 ms | 6.38 s | 834 ms | 72.0 ms | 192 KiB |
 
-The [Phase 10 replay](report-baseline.json) ran first on the same two disk files using the archived viewer checked against its SHA-256 manifest. At 10 GiB the original build indexed in 101.08 s and peaked at 577 MiB, compared with 102.91 s and 585 MiB for Phase 11. Jump p95 was 31.4 ms in both. The selective query returned 83 matches in 8.32 s and 6.38 s respectively. At 5 GiB, Phase 11 took 52.54 s to index compared with 44.68 s in the replay. These individual timings show variability across runs. They do not establish a general speed change.
+The [Phase 10 replay](benchmarks/results/report-baseline.json) ran first on the same two disk files using the archived viewer checked against its SHA-256 manifest. At 10 GiB the original build indexed in 101.08 s and peaked at 577 MiB, compared with 102.91 s and 585 MiB for Phase 11. Jump p95 was 31.4 ms in both. The selective query returned 83 matches in 8.32 s and 6.38 s respectively. At 5 GiB, Phase 11 took 52.54 s to index compared with 44.68 s in the replay. These individual timings show variability across runs. They do not establish a general speed change.
 
 #### Interleaved formats
 
-[Full mixed-format measurements](report-mixed.json)
+[Full mixed-format measurements](benchmarks/results/report-mixed.json)
 
 | Size | Preview | Index | MiB/s | Peak | Jump p95 | Search | Find | Report | Read |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -498,7 +500,7 @@ The [Phase 10 replay](report-baseline.json) ran first on the same two disk files
 | 5 GiB | 72.5 ms | 47.22 s | 108.4 | 410 MiB | 31.7 ms | 0.34 s | 75 ms | 71.2 ms | 96 KiB |
 | 10 GiB | 76.3 ms | 100.63 s | 101.8 | 416 MiB | 31.6 ms | 2.83 s | 400 ms | 71.0 ms | 192 KiB |
 
-The mixed fixture interleaves XML, IIS, Apache/Nginx access, Nginx errors, Syslog, JSONL and text. Its selective query returned 1,536 matches. The [historical Phase 10 repeat](workspace-mixed-repeat.json) indexed 10 GiB in 111.65 s with 34.6 ms jump p95 and a 2.87 s search. That run used separately generated files. In Phase 11 the slowest 10 GiB jumps were 37.3 ms for mixed and 47.2 ms for JSONL. One 1 GiB mixed jump took 347.3 ms. At 10 GiB, main-thread timer delay p95 during the selective query was 1.1 ms for both formats.
+The mixed fixture interleaves XML, IIS, Apache/Nginx access, Nginx errors, Syslog, JSONL and text. Its selective query returned 1,536 matches. The [historical Phase 10 repeat](benchmarks/results/workspace-mixed-repeat.json) indexed 10 GiB in 111.65 s with 34.6 ms jump p95 and a 2.87 s search. That run used separately generated files. In Phase 11 the slowest 10 GiB jumps were 37.3 ms for mixed and 47.2 ms for JSONL. One 1 GiB mixed jump took 347.3 ms. At 10 GiB, main-thread timer delay p95 during the selective query was 1.1 ms for both formats.
 
 #### Export cost and limitations
 
@@ -513,7 +515,7 @@ The benchmark uses padded 256-byte records and three selected positions. Read vo
 
 ### Phase 10 measurements
 
-The [JSONL run](workspace-jsonl.json) and the [mixed run](workspace-mixed.json) used the Phase 9 synthetic workloads in offline Chrome on Windows. The 1 and 5 GiB inputs were file-backed prefixes of each 10 GiB file. Each full file held 41,943,040 physical lines. The harness verified the byte offset, identifier and parsed field for 284 jumps per workload, including positions around 2 and 4 GiB. Jump times include a rendering frame. Search uses the selective compound query for each format. Find looks for the last ID. These are separate from broad scans. The workloads use different predicates.
+The [JSONL run](benchmarks/results/workspace-jsonl.json) and the [mixed run](benchmarks/results/workspace-mixed.json) used the Phase 9 synthetic workloads in offline Chrome on Windows. The 1 and 5 GiB inputs were file-backed prefixes of each 10 GiB file. Each full file held 41,943,040 physical lines. The harness verified the byte offset, identifier and parsed field for 284 jumps per workload, including positions around 2 and 4 GiB. Jump times include a rendering frame. Search uses the selective compound query for each format. Find looks for the last ID. These are separate from broad scans. The workloads use different predicates.
 
 #### JSON Lines
 
@@ -524,7 +526,7 @@ The [JSONL run](workspace-jsonl.json) and the [mixed run](workspace-mixed.json) 
 | 5 GiB | 72.6 ms | 50.40 s | 35.0 ms | 510.5 ms | 0.68 s | 174 ms | 395 MiB |
 | 10 GiB | 73.4 ms | 104.73 s | 34.6 ms | 485.0 ms | 7.67 s | 950 ms | 597 MiB |
 
-The [Phase 9 replay](workspace-baseline.json) used the archived viewer verified against its checksum and the same JSONL files after the Phase 10 run. At 10 GiB it indexed in 108.67 s, recorded a jump p95 of 34.6 ms and took 6.51 s for the same 83 matches. Phase 10 indexed 3.94 s sooner with the same jump p95. The selective search took 1.16 s longer. Both builds requested 771.94 MiB for this search, ran the same bundled query worker and peaked near 600 MiB during indexing. The replay’s slowest jump at 10 GiB was 50.7 ms, versus 485 ms in Phase 10. Both showed occasional delays near half a second at smaller sizes. The cause of these differences remains unresolved. The historical Phase 9 timings below were measured in a separate session.
+The [Phase 9 replay](benchmarks/results/workspace-baseline.json) used the archived viewer verified against its checksum and the same JSONL files after the Phase 10 run. At 10 GiB it indexed in 108.67 s, recorded a jump p95 of 34.6 ms and took 6.51 s for the same 83 matches. Phase 10 indexed 3.94 s sooner with the same jump p95. The selective search took 1.16 s longer. Both builds requested 771.94 MiB for this search, ran the same bundled query worker and peaked near 600 MiB during indexing. The replay’s slowest jump at 10 GiB was 50.7 ms, versus 485 ms in Phase 10. Both showed occasional delays near half a second at smaller sizes. The cause of these differences remains unresolved. The historical Phase 9 timings below were measured in a separate session.
 
 #### Mixed formats
 
@@ -535,7 +537,7 @@ The [Phase 9 replay](workspace-baseline.json) used the archived viewer verified 
 | 5 GiB | 97.2 ms | 60.10 s | 34.4 ms | 496.5 ms | 0.38 s | 93 ms | 411 MiB |
 | 10 GiB | 96.0 ms | 134.64 s | 50.6 ms | 494.4 ms | 3.82 s | 473 ms | 413 MiB |
 
-The 10 GiB mixed search returned 1,536 matches and requested 355.94 MiB in all three runs. Two of the first run’s 74 jumps took over 400 ms. Four exceeded 50 ms. The median was 33.3 ms. For comparison, the [Phase 9 replay](workspace-baseline-mixed.json) and [Phase 10 repeat](workspace-mixed-repeat.json) used the same files and sequence without the workspace round trip at 100 MiB.
+The 10 GiB mixed search returned 1,536 matches and requested 355.94 MiB in all three runs. Two of the first run’s 74 jumps took over 400 ms. Four exceeded 50 ms. The median was 33.3 ms. For comparison, the [Phase 9 replay](benchmarks/results/workspace-baseline-mixed.json) and [Phase 10 repeat](benchmarks/results/workspace-mixed-repeat.json) used the same files and sequence without the workspace round trip at 100 MiB.
 
 | 10 GiB mixed, in run order | Index | Jump p95 | Slowest jump | Search | Index peak |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -570,7 +572,7 @@ Phase 9 targets the cost of random jumps and repeated selective searches. It kee
 
 #### Replay and comparison
 
-Each benchmark used a separate headless Chrome session on the Windows host described above. The [Phase 8 replay](perf-phase8.json) ran first, then [Phase 7](perf-phase7.json), [Phase 9](perf-phase9.json) and the [final build](perf-final.json). All used the same two disk files. Cache state, competing disk activity and machine load were uncontrolled. Each browser sample used synthetic multilingual JSONL with padded 256-byte rows and a deterministic jump sequence. Every jump verified the absolute byte position, identifier and parsed field. Jump time includes a rendering frame. The optional I/O counter adds up the sizes of the source file slices requested by workers. It excludes the in-memory summaries. OS cache hits and physical disk traffic are unmeasured.
+Each benchmark used a separate headless Chrome session on the Windows host described above. The [Phase 8 replay](benchmarks/results/perf-phase8.json) ran first, then [Phase 7](benchmarks/results/perf-phase7.json), [Phase 9](benchmarks/results/perf-phase9.json) and the [final build](benchmarks/results/perf-final.json). All used the same two disk files. Cache state, competing disk activity and machine load were uncontrolled. Each browser sample used synthetic multilingual JSONL with padded 256-byte rows and a deterministic jump sequence. Every jump verified the absolute byte position, identifier and parsed field. Jump time includes a rendering frame. The optional I/O counter adds up the sizes of the source file slices requested by workers. It excludes the in-memory summaries. OS cache hits and physical disk traffic are unmeasured.
 
 | JSONL build and size | Preview | Index | Jump p95 | Selective search | Bytes requested by query | Last-row Find |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -592,7 +594,7 @@ Chrome process group private bytes were sampled about every 250 ms. At 10 GiB th
 
 #### Mixed records
 
-The [mixed benchmark](perf-mixed.json) interleaved XML, IIS, shared Apache/Nginx access records, Nginx errors, two Syslog formats, JSONL and text. A W3C header replaced the first event. The query combined a format regex, a raw ID prefix unique to the last MiB and a required request ID field. Every size returned 1,536 matches and 512 duration values with a 123 ms p95. The JSONL and mixed queries have different predicates.
+The [mixed benchmark](benchmarks/results/perf-mixed.json) interleaved XML, IIS, shared Apache/Nginx access records, Nginx errors, two Syslog formats, JSONL and text. A W3C header replaced the first event. The query combined a format regex, a raw ID prefix unique to the last MiB and a required request ID field. Every size returned 1,536 matches and 512 duration values with a 123 ms p95. The JSONL and mixed queries have different predicates.
 
 | Mixed size | Preview | Index | Jump p95 | Selective search | Bytes requested by query | Last-row Find |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -611,25 +613,25 @@ The standalone viewer ran in the Windows Chrome environment above. The synthetic
 
 | File and run | Preview | Index | MiB/s | Jump p95 | Index peak | Selective query | Query peak |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [100 MiB mixed](mixed-final.json) | 107.1 ms | 0.85 s | 117.8 | 31.5 ms | 316 MiB | 0.60 s | 420 MiB |
-| [100 MiB mixed repeat](mixed-repeat.json) | 97.0 ms | 0.90 s | 111.2 | 31.3 ms | 323 MiB | 0.46 s | 427 MiB |
-| [1 GiB mixed](mixed-intermediate.json) | 127.8 ms | 10.19 s | 100.5 | 31.4 ms | 344 MiB | 3.55 s | 410 MiB |
-| [5 GiB mixed](mixed-intermediate.json) | 71.0 ms | 55.39 s | 92.4 | 54.5 ms | 547 MiB | 40.45 s | 381 MiB |
-| [10 GiB mixed, early build](mixed-results.json) | 96.5 ms | 114.01 s | 89.8 | 48.3 ms | 468 MiB | 134.75 s | 597 MiB |
-| [10 GiB mixed](mixed-final.json) | 89.1 ms | 124.56 s | 82.2 | 579.5 ms | 452 MiB | 138.25 s | 579 MiB |
-| [10 GiB mixed repeat](mixed-repeat.json) | 73.7 ms | 103.45 s | 99.0 | 47.8 ms | 447 MiB | 94.25 s | 593 MiB |
-| [100 MiB JSONL](formats-jsonl.json) | 415.2 ms | 2.17 s | 46.1 | 31.2 ms | 490 MiB | 0.56 s | 427 MiB |
-| [10 GiB JSONL](formats-jsonl.json) | 70.5 ms | 99.00 s | 103.4 | 114.6 ms | 431 MiB | 126.95 s | 387 MiB |
+| [100 MiB mixed](benchmarks/results/mixed-final.json) | 107.1 ms | 0.85 s | 117.8 | 31.5 ms | 316 MiB | 0.60 s | 420 MiB |
+| [100 MiB mixed repeat](benchmarks/results/mixed-repeat.json) | 97.0 ms | 0.90 s | 111.2 | 31.3 ms | 323 MiB | 0.46 s | 427 MiB |
+| [1 GiB mixed](benchmarks/results/mixed-intermediate.json) | 127.8 ms | 10.19 s | 100.5 | 31.4 ms | 344 MiB | 3.55 s | 410 MiB |
+| [5 GiB mixed](benchmarks/results/mixed-intermediate.json) | 71.0 ms | 55.39 s | 92.4 | 54.5 ms | 547 MiB | 40.45 s | 381 MiB |
+| [10 GiB mixed, early build](benchmarks/results/mixed-results.json) | 96.5 ms | 114.01 s | 89.8 | 48.3 ms | 468 MiB | 134.75 s | 597 MiB |
+| [10 GiB mixed](benchmarks/results/mixed-final.json) | 89.1 ms | 124.56 s | 82.2 | 579.5 ms | 452 MiB | 138.25 s | 579 MiB |
+| [10 GiB mixed repeat](benchmarks/results/mixed-repeat.json) | 73.7 ms | 103.45 s | 99.0 | 47.8 ms | 447 MiB | 94.25 s | 593 MiB |
+| [100 MiB JSONL](benchmarks/results/formats-jsonl.json) | 415.2 ms | 2.17 s | 46.1 | 31.2 ms | 490 MiB | 0.56 s | 427 MiB |
+| [10 GiB JSONL](benchmarks/results/formats-jsonl.json) | 70.5 ms | 99.00 s | 103.4 | 114.6 ms | 431 MiB | 126.95 s | 387 MiB |
 
 Each mixed file passed 68 jumps at 100 MiB or 1 GiB and 74 at 5 or 10 GiB, including checks around 2 and 4 GiB. Every jump verified the identifier, absolute byte offset and format. The early build preceded changes to signature detection and W3C header scanning. On the final build one jump series was much slower. Other local commands slowed down at the same time. An isolated repeat on the same files restored the previous range. The cause is unresolved. Memory is sampled Chrome process group private bytes about every 250 ms. Short spikes can be missed. Cache state and machine load were uncontrolled.
 
 The mixed query required `logFormat` matching `^(xml|iis|syslog)$`, a raw ID prefix unique to the last MiB, and a present `@Request ID`. Every run returned 1,536 events, 512 durations and an exact 123 ms duration p95. Page two linked back to the expected source row. The two final 10 GiB runs first displayed a result at 138.17 s and 94.13 s. Excess delay p95 on a 20 ms UI timer was 1.1 ms and 13.0 ms. At 100 MiB the format regex alone matched 204,799 records in 5.09–5.11 s and full analysis counted all 409,599 data records in 6.13–6.85 s. Field-only scans can be substantially slower than the selective workload. Neither broad analysis nor UTC ordering was repeated at 10 GiB.
 
-The [JSONL comparison](formats-jsonl.json) reused the version 1.0.0 generator and query below. All 142 jumps passed and both sizes returned 83 matches. At 10 GiB the index time fell within the previous 98.47–111.08 s range. Jump p95 exceeded the previous 47.9–80.4 ms range, and the selective query exceeded the previous 83.54–97.33 s range. The cause of these slower results is unresolved. The comparison used a newly generated file and a separate session. The [Phase 9 comparison](#phase-9-measurements) replays both archived builds on the same files. The mixed query uses different predicates.
+The [JSONL comparison](benchmarks/results/formats-jsonl.json) reused the version 1.0.0 generator and query below. All 142 jumps passed and both sizes returned 83 matches. At 10 GiB the index time fell within the previous 98.47–111.08 s range. Jump p95 exceeded the previous 47.9–80.4 ms range, and the selective query exceeded the previous 83.54–97.33 s range. The cause of these slower results is unresolved. The comparison used a newly generated file and a separate session. The [Phase 9 comparison](#phase-9-measurements) replays both archived builds on the same files. The mixed query uses different predicates.
 
 ### Version 1.0.0 measurements
 
-Both runs used the same offline 1.0.0 HTML, Windows and Chrome versions shown above, and the same two real files on disk. Each 256-byte multilingual JSONL record contains a nested request ID. Timestamps alternate between a repeated UTC value and an unresolved date. Other build and browser checks overlapped the [first run](release-results.json). The [repeat](release-repeat.json) ran without other browser tests. OS cache state and machine load were uncontrolled.
+Both runs used the same offline 1.0.0 HTML, Windows and Chrome versions shown above, and the same two real files on disk. Each 256-byte multilingual JSONL record contains a nested request ID. Timestamps alternate between a repeated UTC value and an unresolved date. Other build and browser checks overlapped the [first run](benchmarks/results/release-results.json). The [repeat](benchmarks/results/release-repeat.json) ran without other browser tests. OS cache state and machine load were uncontrolled.
 
 | Input and pass | Preview | Index | Throughput | Jump p95 | Index peak | Three filters | Query peak |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -648,7 +650,7 @@ The 86 Node tests and offline Chrome and Edge workflows passed. No HTTP or HTTPS
 
 ### Phase 6 measurements
 
-The [scale benchmark](scale-results.json) and [UTC ordering benchmark](order-results.json) used the offline HTML in headless Chrome 159.0.8154.113 on Windows 10.0.26300, Intel i7-11800H and 15.75 GiB RAM. They shared one real 10 GiB JSONL file with 256-byte multilingual records. Half have the same recorded UTC instant. Half have an ambiguous date and remain unplaced. The scale benchmark used a separate 100 MiB file. The ordering benchmark used file-backed prefixes at smaller sizes.
+The [scale benchmark](benchmarks/results/scale-results.json) and [UTC ordering benchmark](benchmarks/results/order-results.json) used the offline HTML in headless Chrome 159.0.8154.113 on Windows 10.0.26300, Intel i7-11800H and 15.75 GiB RAM. They shared one real 10 GiB JSONL file with 256-byte multilingual records. Half have the same recorded UTC instant. Half have an ambiguous date and remain unplaced. The scale benchmark used a separate 100 MiB file. The ordering benchmark used file-backed prefixes at smaller sizes.
 
 | Ordering benchmark input | Records | First preview | Indexed | Throughput | Sampled peak private memory during indexing |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -670,13 +672,13 @@ The regex matched `^WARN$` on a two-value field. The three filters also required
 
 Full ordering time includes analysis, index writes and the first page. The logical index was 1.25 GiB before storage overhead or compression. Chrome estimated 326.5 MiB of origin usage for this repetitive fixture. Nine result jumps took 30.0–99.8 ms (median 62.5 ms), with 321 positions checked including the unplaced boundary and final row. Opening that row returned to the source and the scratch database was removed. Peak sampled private memory reached about 940 MiB during paging. Do not interpret the small timing difference between ordered and file-order runs as a speedup.
 
-The long runs began before the final timestamp optimization. The file-order run also predates integration of the optional order controls. On the final bundle, 100 MiB rechecks of [file order](scale-final.json) and [UTC order](order-final.json) passed, including cleanup. The 409,600-row unfiltered scan took 4.73 s and ordering took 5.00 s.
+The long runs began before the final timestamp optimization. The file-order run also predates integration of the optional order controls. On the final bundle, 100 MiB rechecks of [file order](benchmarks/results/scale-final.json) and [UTC order](benchmarks/results/order-final.json) passed, including cleanup. The 409,600-row unfiltered scan took 4.73 s and ordering took 5.00 s.
 
-In the [distinct timestamp comparison](timestamp-results.json), three offline runs per version analyzed 25,000 JSONL events with unique UTC timestamps and nine fractional digits. All observations were placed. Median time from Run to seeing output on an animation frame was 3,503.5 ms for the archived Phase 5 build and 391.5 ms for Phase 6. The query worker now converts ordinary year-first fixed-offset dates and Unix epochs without constructing timeline display strings. Named zones, folds, split fields and date-order choices retain the detailed interpreter. This small workload differs from the large repeated dates.
+In the [distinct timestamp comparison](benchmarks/results/timestamp-results.json), three offline runs per version analyzed 25,000 JSONL events with unique UTC timestamps and nine fractional digits. All observations were placed. Median time from Run to seeing output on an animation frame was 3,503.5 ms for the archived Phase 5 build and 391.5 ms for Phase 6. The query worker now converts ordinary year-first fixed-offset dates and Unix epochs without constructing timeline display strings. Named zones, folds, split fields and date-order choices retain the detailed interpreter. This small workload differs from the large repeated dates.
 
 ### Phase 5 measurements
 
-The [final run](analysis-results.json) measured the offline HTML in headless Chrome 159.0.8154.113 on Windows 10.0.26300 with an i7-11800H and 15.75 GiB RAM. The files contain the same multilingual, fixed-width JSONL fixture used in earlier phases. The harness checked the exact identifier and byte position for 68 and 74 jumps respectively.
+The [final run](benchmarks/results/analysis-results.json) measured the offline HTML in headless Chrome 159.0.8154.113 on Windows 10.0.26300 with an i7-11800H and 15.75 GiB RAM. The files contain the same multilingual, fixed-width JSONL fixture used in earlier phases. The harness checked the exact identifier and byte position for 68 and 74 jumps respectively.
 
 | Input | Records | Preview | Index | Jump p95 | Peak private memory during indexing |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -694,11 +696,11 @@ The compound query tested `@Severity` against `^WARN$`, required the final block
 
 Query timings cover the Run action through the first preview DOM update and through the rendered report DOM update, excluding subsequent paint. Timer delay is excess over a 20 ms UI interval. Summed private bytes sample the Chrome process group at approximately 250 ms intervals and may miss spikes. The initial median was 256 MiB. The median during the large query was 344 MiB.
 
-An [earlier build](analysis-initial.json) took 156.81 s to index 10 GiB and 115.86 s to run the compound query. Its 100 MiB severity regex took 7.34 s. The final parser avoids the JSON numeric reviver for records without potential precision-sensitive tokens. Other verification work overlapped the earlier run. Caches and system load were uncontrolled. The stable jump timings are more informative than changes in scan time between these runs.
+An [earlier build](benchmarks/results/analysis-initial.json) took 156.81 s to index 10 GiB and 115.86 s to run the compound query. Its 100 MiB severity regex took 7.34 s. The final parser avoids the JSON numeric reviver for records without potential precision-sensitive tokens. Other verification work overlapped the earlier run. Caches and system load were uncontrolled. The stable jump timings are more informative than changes in scan time between these runs.
 
 ### Phase 4 measurements
 
-The [final run](trace-results.json) used the standalone HTML in headless Chrome 159.0.8154.113 on Windows 10.0.26300, Intel i7-11800H and 15.75 GiB RAM. The synthetic JSONL generator from Phase 2 produces fixed 256-byte records. The run checked all 68 and 74 seek targets respectively, including their identifiers and byte positions.
+The [final run](benchmarks/results/trace-results.json) used the standalone HTML in headless Chrome 159.0.8154.113 on Windows 10.0.26300, Intel i7-11800H and 15.75 GiB RAM. The synthetic JSONL generator from Phase 2 produces fixed 256-byte records. The run checked all 68 and 74 seek targets respectively, including their identifiers and byte positions.
 
 | File | Preview | Index | Jump p95 | Open timeline | Trace loaded windows | Scan one key |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -707,13 +709,13 @@ The [final run](trace-results.json) used the standalone HTML in headless Chrome 
 
 After measuring indexing and preview, the harness opens the timeline and checks three 1,000-row windows. It adds a small CSV payment source and a text ledger. Once the 1,003 rows are loaded, it measures the trace click through two animation frames. Each trace returned the seed, one direct request ID match and one inferred ledger event via transaction ID. A separate full scan timed from Playwright found exactly two rows sharing the request ID and successfully jumped back into the last 1,000 rows. Numeric or heavily escaped values can require much more parsing. Whole-file scanning is opt-in.
 
-Sampled private memory across browser processes peaked at 442 MiB during 10 GiB indexing and 574 MiB during the full key scan. Median scan memory was about 339 MiB. Sampling every 250 ms can miss short spikes. The [earlier build](trace-initial.json) indexed in 95.55 s and scanned in 118.97 s with a 589 MiB scan peak. The final scan advances byte cursors to avoid allocating a view per rejected row. Cache state and disk contention were uncontrolled, and some verification work overlapped the earlier scan. These runs cannot isolate the impact of that change. Large-file jump latency remained close to Phase 3. Index times varied considerably.
+Sampled private memory across browser processes peaked at 442 MiB during 10 GiB indexing and 574 MiB during the full key scan. Median scan memory was about 339 MiB. Sampling every 250 ms can miss short spikes. The [earlier build](benchmarks/results/trace-initial.json) indexed in 95.55 s and scanned in 118.97 s with a 589 MiB scan peak. The final scan advances byte cursors to avoid allocating a view per rejected row. Cache state and disk contention were uncontrolled, and some verification work overlapped the earlier scan. These runs cannot isolate the impact of that change. Large-file jump latency remained close to Phase 3. Index times varied considerably.
 
-The [labelled benchmark](correlation-results.json) used Node 25.8.1. Across 250 traces in 1,500 synthetic records, it recovered all 750 expected links with no extra links in 428 ms total. Decoys included case differences, message mentions and identical values in different roles. The 100 clock trials each supplied 61 one-minute observations, a 250 ms initial offset, up to 3 ms random jitter and one 30-second outlier. All 80 trials with ±10 or ±50 ppm drift were flagged. None of the 20 zero-drift trials were flagged. Mean absolute slope error across all trials was about 0.043 ppm. This controlled test does not establish an accuracy rate on production logs.
+The [labelled benchmark](benchmarks/results/correlation-results.json) used Node 25.8.1. Across 250 traces in 1,500 synthetic records, it recovered all 750 expected links with no extra links in 428 ms total. Decoys included case differences, message mentions and identical values in different roles. The 100 clock trials each supplied 61 one-minute observations, a 250 ms initial offset, up to 3 ms random jitter and one 30-second outlier. All 80 trials with ±10 or ±50 ppm drift were flagged. None of the 20 zero-drift trials were flagged. Mean absolute slope error across all trials was about 0.043 ppm. This controlled test does not establish an accuracy rate on production logs.
 
 ### Phase 3 measurements
 
-Two final-build runs used headless Chrome 159.0.8154.113 on Windows, the Phase 2 synthetic JSONL generator and existing seek checks. Other browser tests overlapped the [first run](time-results.json). The [repeat](time-repeat.json) ran without other test jobs. OS caching and background load were uncontrolled.
+Two final-build runs used headless Chrome 159.0.8154.113 on Windows, the Phase 2 synthetic JSONL generator and existing seek checks. Other browser tests overlapped the [first run](benchmarks/results/time-results.json). The [repeat](benchmarks/results/time-repeat.json) ran without other test jobs. OS caching and background load were uncontrolled.
 
 | JSONL | Preview | Index | Jump p95 | Open timeline | Reinterpret 1,000 rows |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -728,7 +730,7 @@ Sampled private bytes across Chrome processes peaked at 412 and 420 MiB during t
 
 ### Phase 2 measurements
 
-The [main run](structured-results.json) measured the standalone viewer in headless Chrome 159.0.8154.113 on Windows 10.0.26300 with an i7-11800H and 15.75 GiB RAM. JSONL fixtures have nested request IDs, optional duration fields, different timestamp conventions and multilingual messages. CSV uses a header and one embedded newline with doubled quotes per data record. Each synthetic record occupies 256 bytes. The harness checks expected identifiers and absolute byte offsets independently of the parser.
+The [main run](benchmarks/results/structured-results.json) measured the standalone viewer in headless Chrome 159.0.8154.113 on Windows 10.0.26300 with an i7-11800H and 15.75 GiB RAM. JSONL fixtures have nested request IDs, optional duration fields, different timestamp conventions and multilingual messages. CSV uses a header and one embedded newline with doubled quotes per data record. Each synthetic record occupies 256 bytes. The harness checks expected identifiers and absolute byte offsets independently of the parser.
 
 | File and mode | Records or lines | Preview | Index | MiB/s | Jump p95 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -740,13 +742,13 @@ The [main run](structured-results.json) measured the standalone viewer in headle
 
 The same JSONL files were reopened through the Raw lines parser after the structured runs. Preview is measured through two animation frames after rows appear. Go-to-row measurements include a rendering frame. The 10 GiB search found the unique final identifier in 129.38 s. Both 10 GiB modes passed 74 seeks each, including checks around 2 and 4 GiB. During the JSONL workload, sampled browser private bytes peaked at 544.8 MiB against an idle median of 241.9 MiB. The median five seconds after closing was 301.4 MiB. This does not establish leak freedom.
 
-The main run preceded final CSV scanning and UI refinements. The [CSV replay](csv-results.json) tested the final quote scanner on the same 1 GiB file. Indexing took 18.23, 7.27 and 7.61 seconds. All 204 sampled jumps were correct. Each search returned 4,194,303 continuation matches and reached the final logical record in the navigation check. The searches took 6.54–6.72 seconds. Across both reports all 556 sampled jumps passed.
+The main run preceded final CSV scanning and UI refinements. The [CSV replay](benchmarks/results/csv-results.json) tested the final quote scanner on the same 1 GiB file. Indexing took 18.23, 7.27 and 7.61 seconds. All 204 sampled jumps were correct. Each search returned 4,194,303 continuation matches and reached the final logical record in the navigation check. The searches took 6.54–6.72 seconds. Across both reports all 556 sampled jumps passed.
 
 JSONL indexing locates boundaries, then fields are parsed on demand for samples and displayed pages. The times do not measure decoding every JSON object. The scanner for multiline formats maintains quote or nesting state and checkpoints logical record starts with physical line numbers. OS caches, background load and execution order were uncontrolled. The figures support feasibility on the tested workloads, not a reliable throughput floor or a speed advantage over raw mode. The large-file run used Chrome only. Offline functional checks also ran in Edge.
 
 ### Phase 1 measurements
 
-The [viewer run](viewer-results.json) and [independent replay](viewer-replay.json) used isolated headless Chrome 159.0.8154.113 on Windows 10.0.26300, Intel Core i7-11800H and 15.75 GiB reported RAM. The main run used real synthetic files on disk. The replay used the same 10 GiB file and smaller prefixes with the final 32 bytes restored to match the fixture generator. OS caching and system load were uncontrolled. The main run preceded final long-line and selection refinements. The replay exercised the finished viewer.
+The [viewer run](benchmarks/results/viewer-results.json) and [independent replay](benchmarks/results/viewer-replay.json) used isolated headless Chrome 159.0.8154.113 on Windows 10.0.26300, Intel Core i7-11800H and 15.75 GiB reported RAM. The main run used real synthetic files on disk. The replay used the same 10 GiB file and smaller prefixes with the final 32 bytes restored to match the fixture generator. OS caching and system load were uncontrolled. The main run preceded final long-line and selection refinements. The replay exercised the finished viewer.
 
 | Input | Lines | Main preview / index | Replay preview / index | Replay MiB/s |
 | --- | ---: | ---: | ---: | ---: |
@@ -776,7 +778,7 @@ Choose one or more files to start indexing. During the scan the page shows an in
 - `npm run bench -- --smoke` runs the small Chrome integration suite.
 - `npm run bench` runs the full experiment. Use a separate output path via `LM_REPORT` to retain earlier results.
 - `npm run bench -- --index-only` runs the index and retrieval ladder twice without the five search workloads.
-- `node summary.mjs results.json replay.json` displays per-pass rates, nearest-rank percentiles and process samples from the included experiment. Omit the second path for a regular full run.
+- `node benchmarks/summary.mjs benchmarks/results/results.json benchmarks/results/replay.json` displays per-pass rates, nearest-rank percentiles and process samples from the included experiment. To summarize a new full run, use `node benchmarks/summary.mjs benchmarks/local/results.json`.
 
 The automated runs need an installed Chrome. Set `LM_BROWSER=msedge` to experiment with installed Edge. The Windows process sampler uses Windows PowerShell. Other systems omit process samples. The harness uses an isolated headless browser, never an existing user profile. It creates and removes synthetic fixtures in a new temporary directory under `LM_TMP` or the OS temp directory. Allow at least 14 GiB free and substantial time for the full run. Interrupted runs can leave temporary data. Do not run on a nearly full disk.
 
@@ -810,11 +812,11 @@ The harness records all five search passes separately, times random retrieval th
 | --- | --- |
 | src/engine.ts | Index, literal matching, bounded row retrieval |
 | src/worker.ts | Job protocol, progress, file scanning, cancellation |
-| index.html and lab.js | Minimal experiment controls |
-| serve.mjs | Local static resource allowlist |
-| fixture.mjs | Deterministic temporary fixture writer |
-| bench.mjs | Browser experiment and Windows process sampling |
-| replay.mjs | Independent recheck using the 10 GiB fixture and equivalent shorter prefixes |
-| test.mjs | Boundary and retrieval regression tests |
-| summary.mjs | Recalculate reported metrics and reject repeated job IDs |
+| index.html and lab/lab.js | Minimal experiment controls |
+| lab/serve.mjs | Local static resource allowlist |
+| benchmarks/fixture.mjs | Deterministic temporary fixture writer |
+| benchmarks/bench.mjs | Browser experiment and Windows process sampling |
+| benchmarks/replay.mjs | Independent recheck using the 10 GiB fixture and equivalent shorter prefixes |
+| tests/engine.test.mjs | Boundary and retrieval regression tests |
+| benchmarks/summary.mjs | Recalculate reported metrics and reject repeated job IDs |
 
