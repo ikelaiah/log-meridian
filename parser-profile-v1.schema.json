@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Log Meridian parser profile v1",
+  "description": "UTF-8 JSON, up to 64 KiB. Runtime limits count name and field lengths in UTF-16 code units and prefixes in UTF-8 bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "name", "format", "delimiter", "header", "prefix", "mappings"],
+  "properties": {
+    "version": {"const": 1},
+    "name": {"type": "string", "maxLength": 80, "pattern": "\\S", "not": {"pattern": "[\\u0000-\\u001f]"}},
+    "format": {"enum": ["raw", "text", "jsonl", "json", "delimited", "trace", "prefix", "xml", "iis", "apache", "nginx", "access", "syslog", "mixed"]},
+    "delimiter": {"type": "string", "maxLength": 1, "pattern": "^[\\t\\x20-\\x21\\x23-\\x7e]$"},
+    "header": {"type": "boolean"},
+    "prefix": {"type": "string", "maxLength": 192, "not": {"pattern": "[\\r\\n]"}},
+    "mappings": {
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {"minLength": 1, "maxLength": 256, "not": {"enum": ["__proto__", "prototype", "constructor"]}},
+      "additionalProperties": {
+        "enum": ["Timestamp", "Severity", "Message", "User", "Request ID", "Correlation ID", "Transaction ID", "Session ID", "Application", "Host", "Duration", "Status", "Ignore", "Shared value"]
+      }
+    }
+  },
+  "if": {"properties": {"format": {"const": "prefix"}}},
+  "then": {"properties": {"prefix": {"minLength": 1}}}
+}

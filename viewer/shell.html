@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>Log Meridian · Local log viewer</title>
+<style>/*styles*/</style>
+</head>
+<body>
+<header>
+<button id="sidebar" aria-label="Toggle sources" data-icon="panel"></button>
+<svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3 16h26M6 8.5q10 5 20 0M6 23.5q10-5 20 0"/></g><circle fill="currentColor" cx="22" cy="16" r="3"/></svg>
+<h1>Log Meridian</h1>
+<span class="divider"></span>
+<button class="primary" id="open" data-icon="folder">Open files</button><input hidden type="file" multiple id="files">
+<button id="workspaces" aria-label="Workspace" data-icon="workspace"><span>Workspace</span></button>
+<button id="timeline" aria-label="Timeline" title="Timeline"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M1 5h7m3 0h6M5 10h8m2 0h4M2 15h3m3 0h7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Timeline</span></button>
+<span class="flex"></span><span class="private" data-icon="shield">Local only</span>
+<button id="theme" aria-label="Switch to dark theme" data-icon="moon"></button>
+<button id="help" aria-label="Keyboard shortcuts" data-icon="keys"></button>
+</header>
+<div id="workspace">
+<aside>
+<div class="section"><h2>Sources</h2><span id="count"></span><span class="flex"></span><button id="clear" title="Close all sources" aria-label="Close all sources" data-icon="clear"></button></div>
+<div id="sources"></div>
+<div class="section"><h2>Bookmarks</h2><span id="marks"></span><span class="flex"></span><button id="openReport" title="Investigation report (R)" data-icon="report">Report</button></div>
+<div id="bookmarks"></div>
+<div class="flex"></div>
+<button id="demo" data-icon="book">Open example logs</button>
+</aside>
+<main>
+<div class="toolbar">
+<form id="search">
+<div class="field" data-icon="search"><input aria-label="Find literal text" id="query" maxlength="4096" autocomplete="off" placeholder="Find exact text…"><button id="reset" type="button" aria-label="Clear search" data-icon="x" hidden></button></div>
+<select id="scope" aria-label="Search scope"><option>All sources</option><option>This source</option></select>
+<button class="go" type="submit">Find</button>
+</form>
+<button id="advanced" title="Advanced search and analysis (Ctrl+Shift+F)">Search &amp; analyze</button>
+<span id="hits" role="status"></span>
+<button id="prev" aria-label="Previous match" data-icon="up" disabled></button>
+<button id="next" aria-label="Next match" data-icon="down" disabled></button>
+<button id="stop" hidden>Cancel</button>
+</div>
+<div id="notice" hidden role="alert"></div>
+<div id="active">
+<span id="filename"></span><button id="example" hidden title="Investigate the missing payment" data-icon="book">Try investigation</button>
+<button id="parser" title="Inspect format, field discovery and profiles" disabled>Parser</button>
+<span class="flex"></span><span id="linecount"></span>
+<button id="jump" data-icon="jump">Go to line</button>
+</div>
+<div class="labels"><span id="unit">Line</span><span>Source text</span></div>
+<div class="window">
+<div id="grid" tabindex="0" role="listbox" aria-label="Source lines"></div>
+<input type="range" aria-label="Scroll to line" id="rail" min="0" max="0" value="0">
+<div id="empty" hidden><strong>Open a local log</strong><p>Drop files here or choose Open files.<br>Review detected formats using Parser.</p><button id="try">Explore example logs</button></div>
+</div>
+<section id="inspector">
+<div class="tools"><button id="rawTab" aria-pressed="true">Raw</button><button id="fieldTab" aria-pressed="false">Fields</button><span id="position"></span><span class="flex"></span>
+<button id="annotate" data-icon="note" aria-label="Add note"><span>Note</span></button>
+<button id="bookmark" data-icon="mark">Bookmark</button><button id="copy" data-icon="copy">Copy</button></div>
+<div id="warning" role="status" hidden></div>
+<pre id="detail" tabindex="0" aria-label="Selected source text"></pre>
+<div id="values" tabindex="0" aria-label="Parsed fields" hidden></div>
+</section>
+</main>
+</div>
+<footer><span id="status" role="status"></span><progress id="progress" aria-label="Index progress" hidden></progress><button hidden id="pause">Pause</button><span class="flex"></span><span id="foot"></span><span class="encoding">UTF-8</span></footer>
+<dialog id="reportDialog" aria-labelledby="reportHeading">
+<div class="profileBar"><h3 id="reportHeading">Investigation report</h3><span class="flex"></span><button data-close data-icon="x" aria-label="Close report"></button></div>
+<div id="reportBody">
+<form id="reportOptions" autocomplete="off">
+<div class="profileBar"><h2>Evidence</h2><span class="flex"></span><button type="button" id="pickAll">All</button><button type="button" id="pickNone">None</button></div>
+<div id="reportChoices" role="group" aria-label="Evidence selection"></div>
+<small id="reportHint"></small>
+<div class="profileBar"><button type="button" class="go" id="prepareReport">Build preview</button><span id="reportCount"></span></div>
+<label for="reportTitle">Title</label><input id="reportTitle" maxlength="120" placeholder="Investigation report">
+<label for="reportSummary">Investigator summary</label><textarea id="reportSummary" rows="3" maxlength="4000" placeholder="Explain the finding and any uncertainty"></textarea>
+<h2>Include in export</h2>
+<label><input type="checkbox" id="reportLocations" checked> Record and byte positions</label>
+<label><input type="checkbox" id="reportTimes" checked> UTC times and corrections</label>
+<label><input type="checkbox" id="reportDetails"> Recorded times and clock details</label>
+<label><input type="checkbox" id="reportNames"> Source filenames</label>
+<label><input type="checkbox" id="reportNotes"> Bookmark notes</label>
+<label><input type="checkbox" id="reportExcerpts"> Log excerpts</label>
+<label for="reportMask">Mask exact text</label><textarea id="reportMask" maxlength="2580" rows="2" spellcheck="false" placeholder="One case-sensitive value per line"></textarea>
+<small>Up to 20 values. Matches apply to included fields, title and summary. Check the preview for variants and sensitive metadata.</small>
+</form>
+<section id="reportRight" aria-label="Export preview">
+<div class="profileBar"><h2>Redaction preview</h2><span class="flex"></span><button id="viewHTML" aria-pressed="true">HTML</button><button id="viewMD" aria-pressed="false">Markdown</button></div>
+<div id="reportPreview" tabindex="0"><p id="reportEmpty"></p><article class="paperReport" hidden></article><pre id="reportMarkdown" hidden></pre></div>
+</section>
+</div>
+<div class="profileBar" id="reportFooter"><span id="reportStatus" role="status"></span><span class="flex"></span><button id="cancelReport" hidden>Cancel</button><button class="go" id="downloadReport" disabled>Download HTML</button></div>
+</dialog>
+<dialog id="noteDialog" aria-labelledby="noteTitle">
+<form id="noteForm"><div class="profileBar"><h3 id="noteTitle">Bookmark note</h3><span class="flex"></span><button type="button" data-close aria-label="Close note" data-icon="x"></button></div>
+<p id="noteLocation"></p><select id="noteAnchor" aria-label="Bookmark byte position" hidden></select>
+<label for="noteText">Investigation note</label>
+<textarea id="noteText" rows="5" maxlength="2000" autofocus placeholder="What makes this record important?"></textarea>
+<small>Saving a note bookmarks the record. Save a workspace to keep it after closing this tab.</small>
+<div class="profileBar"><button type="button" id="deleteNote">Remove note</button><span class="flex"></span><button type="button" data-close>Cancel</button><button class="go" id="saveNote">Save note</button></div>
+</form></dialog>
+<dialog id="sessions" aria-labelledby="sessionsTitle">
+<div class="profileBar"><h3 id="sessionsTitle">Investigation workspace</h3><span class="flex"></span><button data-close aria-label="Close workspace" data-icon="x"></button></div>
+<div class="sessionBody">
+<div class="profileBar sessionTabs"><button id="saveTab" aria-pressed="true">Save current</button><button id="restoreTab" aria-pressed="false">Restore</button></div>
+<section id="savePane">
+<p id="saveSummary"></p>
+<label for="workspaceName">Workspace name</label>
+<input id="workspaceName" maxlength="80" autocomplete="off" placeholder="e.g. Checkout timeout">
+<div class="sessionOptions">
+<strong>Included in the snapshot</strong>
+<p>Source sizes and sample fingerprints, selected records, bookmarks, applied parser profiles and clock settings.</p>
+<label><input id="keepNames" type="checkbox"> Include log filenames</label>
+<label><input id="keepNotes" type="checkbox" checked> Include bookmark notes</label>
+</div>
+<p>JSON excludes logs, file access, search history and indexes. Names, notes and settings can be sensitive.</p>
+<div class="sessionOptions">
+<label><input id="keepIndexes" type="checkbox"> Save reusable indexes in this browser</label>
+<small>Full verification reads every byte on save and reopen. Positions, block summaries and fingerprints may be sensitive.</small>
+<label id="sampleOption" hidden><input id="sampleIndexes" type="checkbox"> Fast checks for immutable logs only</label>
+<small id="sampleRisk" hidden>Checks modification time and samples instead of all bytes. Unsampled edits can cause incorrect results.</small>
+</div>
+<div class="profileBar"><button class="go" id="downloadWorkspace">Download JSON</button><button id="storeWorkspace">Save in browser</button></div>
+<small>Browser saves stay under this site or file location in this browser profile. They can be cleared or evicted. Keep a download for portability.</small>
+</section>
+<section id="restorePane" hidden>
+<p>Choose a snapshot, then link the original logs. Nothing opens automatically.</p>
+<div class="profileBar"><button id="importWorkspace">Open workspace JSON</button><input type="file" accept=".json" id="workspaceFile" hidden><button id="browseWorkspaces">Show browser saves</button></div>
+<div class="profileBar" id="manageLibraries"><span>Browser libraries</span><button id="manageQueries">Queries</button><button id="manageProfiles">Parser profiles</button></div>
+<div id="localShelf" hidden><div id="localList"></div><button id="clearIndexes" hidden>Clear all saved indexes</button><button class="danger" id="clearWorkspaces">Delete all browser saves</button></div>
+<div id="reviewWorkspace" hidden>
+<div class="sessionOptions"><strong id="reviewName"></strong><small id="reviewMeta"></small>
+<div id="reviewSources"></div>
+<div class="profileBar"><button id="relink">Link all logs</button><input type="file" multiple id="linkedFiles" hidden><input type="file" id="singleLog" hidden><span id="linkedCount"></span></div>
+</div>
+<div id="reuseOptions" class="sessionOptions" hidden>
+<label><input id="reuseIndexes" type="checkbox"> Verify and reuse saved indexes</label>
+<small id="cacheInfo"></small>
+</div>
+<p>Linking checks samples and bookmark bytes. Rebuilding checks record counts and bookmark positions but can miss changes elsewhere.</p>
+<label id="restoreNotesLabel"><input type="checkbox" id="restoreNotes" checked> Restore bookmark notes</label>
+<p id="replacement">Restoring replaces the open logs and unsaved bookmarks only after verification. Cancel to keep the current session.</p>
+<button class="go" id="restoreWorkspace" disabled>Restore workspace</button>
+</div>
+</section>
+</div>
+<div class="profileBar" id="sessionFooter"><span id="sessionStatus" role="status"></span><span class="flex"></span><button id="cancelSession" hidden>Cancel</button></div>
+</dialog>
+<dialog id="jumpbox"><form id="goto"><h3>Go to line</h3><label for="number" id="bounds"></label><input id="number" type="number" required min="1"><div><button type="button" data-close>Cancel</button><button class="go">Go</button></div></form></dialog>
+<dialog id="browserLibrary" aria-labelledby="libraryTitle">
+<div class="profileBar"><h3 id="libraryTitle"></h3><span class="flex"></span><button id="closeLibrary" data-close aria-label="Close library" data-icon="x"></button></div>
+<div class="sessionBody" id="libraryBody">
+<p id="libraryWarning"></p>
+<div class="profileBar" id="entryForm">
+<label for="entryName" id="entryLabel"></label><input id="entryName" autocomplete="off" placeholder="Name"><button class="go" id="storeEntry">Save in browser</button>
+</div>
+<div class="sessionOptions"><strong id="libraryCount"></strong><div id="libraryItems"></div></div>
+<div class="profileBar">
+<button id="importLibrary">Import library</button><input type="file" id="libraryFile" accept=".json" hidden>
+<button id="exportLibrary">Export library</button>
+<span class="flex"></span><button class="danger" id="clearLibrary">Clear library</button></div>
+</div>
+<div id="libraryStatus" role="status"></div>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<div class="profileBar"><h3 id="settingsTitle">Parser &amp; field mapping</h3><span class="flex"></span><button data-close aria-label="Close parser" data-icon="x"></button></div>
+<div class="profileBody">
+<div class="profileBar"><select id="library" aria-label="Session profiles"></select><button id="saveProfile">Save in tab</button><button id="profileLibrary">Profile library</button><button id="forget">Forget</button>
+<span class="flex"></span><button id="import">Import JSON</button><input type="file" id="profileFile" accept=".json" hidden><button id="export">Export JSON</button></div>
+<div class="settingsRow"><label>Profile name<input id="profileName" maxlength="80"></label><label>Format<select id="format"></select></label>
+<label id="separatorLabel">Delimiter<input id="separator" maxlength="2" placeholder="Comma or \\t"></label>
+<label id="headerLabel"><input id="headerRow" type="checkbox"> First record is a header</label>
+<label id="prefixLabel">Starts with<input id="prefix" placeholder="Literal prefix"></label></div>
+<div class="profileBar"><button id="auto">Detect again</button><button id="preview">Preview settings</button><span id="sampleCount"></span></div>
+<p id="reason"></p>
+<h2>Field evidence</h2><p>Scores are heuristics. Dates stay as recorded. Choose a role to override a suggestion or Ignore to suppress it.</p>
+<div id="evidence"></div>
+<p>Profiles contain settings and mapped field names only. Review names before sharing. Tab saves disappear on reload. Use Profile library for browser saves.</p>
+</div>
+<div id="profileStatus" role="status"></div>
+<div class="profileBar"><span id="sourceName"></span><span class="flex"></span><button data-close>Cancel</button><button class="go" id="apply">Apply to source</button></div></dialog>
+<dialog id="analysis" aria-labelledby="analysisTitle">
+<div class="profileBar"><h3 id="analysisTitle">Search &amp; analyze</h3><span class="flex"></span>
+<select id="savedQuery" aria-label="Saved queries"></select><button id="forgetQuery">Forget</button>
+<button id="loadFilters">Import query</button><input hidden type="file" id="queryFile" accept=".json">
+<button id="downloadFilters" title="Includes field names and filter values">Export query</button>
+<button data-close data-icon="x" aria-label="Close analysis"></button></div>
+<div id="analysisBody">
+<form id="filters">
+<div class="profileBar">
+<select id="querySource" aria-label="Query source"></select>
+<select id="mode" aria-label="Combine filters"><option>Match all filters</option><option>Match any filter</option></select>
+<label><input id="foldCase" type="checkbox"> Ignore case</label>
+<span class="flex"></span><button type="button" id="addRule">+ Filter</button>
+</div>
+<div id="rules"></div><datalist id="fieldNames"></datalist>
+<small>Blank field searches the original record. Use @Severity or @Duration for mapped roles, or enter a field name. Regex uses RE2 syntax without slashes. Exported queries include filter values.</small>
+<div id="orderControls" class="profileBar">
+<label>Result order <select id="order"><option value="file">File order</option><option value="utc">UTC across files</option></select></label>
+<label hidden id="diskLabel"><input type="checkbox" id="disk"> Allow temporary disk index</label>
+<span class="flex"></span><button type="button" id="clearScratch">Clear temporary indexes</button>
+</div>
+<small id="orderHint"></small>
+<details id="interval"><summary>Time range &amp; before / after comparison</summary>
+<div class="profileBar">
+<label>Start UTC, inclusive<input id="fromUTC" type="datetime-local" step="1"></label>
+<label>End UTC, exclusive<input id="toUTC" type="datetime-local" step="1"></label>
+<label>Compare at UTC<input id="splitUTC" type="datetime-local" step="1"></label>
+</div><small>Uses Timeline date and zone settings without clock shifts. Unplaced events stay outside time ranges and comparisons.</small></details>
+<div class="profileBar">
+<button class="go" id="runQuery">Run analysis</button><button type="button" id="cancelQuery" hidden>Cancel</button>
+<button id="resetQuery" type="button">Reset</button><span class="flex"></span>
+<input id="queryName" maxlength="60" aria-label="Query name" placeholder="Query name"><button type="button" id="saveQuery">Save in tab</button><button type="button" id="queryLibrary">Query library</button>
+</div></form>
+<p id="storageStatus" role="status"></p>
+<p id="analysisStatus" role="status"></p><progress id="queryProgress" aria-label="Query progress" hidden></progress>
+<div id="firstHit"></div>
+<div id="output" hidden>
+<div class="profileBar"><button id="showMatches">Matches</button><button id="showReport">Analysis</button><span class="flex"></span>
+<label><input type="checkbox" id="redact" checked> Redact text &amp; names</label>
+<button id="exportReport">Export JSON</button></div>
+<div id="matchList">
+<form class="profileBar" id="pageForm"><span id="range"></span><span class="flex"></span>
+<input type="number" id="resultNumber" min="1" required aria-label="Result number"><button id="goResult">Go</button>
+<button type="button" id="backPage">Previous</button><button type="button" id="nextPage">Next</button></form>
+<div id="results"></div></div>
+<div id="report" hidden></div>
+</div>
+</div></dialog>
+<dialog id="chronology" aria-labelledby="timelineTitle">
+<div class="profileBar"><h3 id="timelineTitle">Timeline</h3><span class="flex"></span>
+<label><input id="corrections" type="checkbox" checked> Apply clock adjustments</label>
+<button id="refreshTimes">Refresh</button><button data-close data-icon="x" aria-label="Close timeline"></button></div>
+<div id="timeBody">
+<div id="investigate" class="profileBar">
+<button id="allTimes">Order entire files</button>
+<button id="trace" disabled aria-pressed="false">Trace selected</button>
+<button id="drift" disabled>Compare clocks</button>
+<span id="seed"></span></div>
+<div id="tracePanel" hidden>
+<div class="profileBar">
+<label>Link by <select id="linkBy"></select></label>
+<label>Nearby ± ms <input type="number" min="0" max="86400000" step="1" id="near" value="0"></label>
+<label><input type="checkbox" id="inferred" checked> Include inferred</label>
+<button id="traceFiles">Trace all files</button>
+<button id="expandTrace">Scan files for key</button>
+<button id="stopScan" hidden>Cancel scan</button></div>
+<div id="traceReport" role="status"></div>
+<small>Trace all files follows up to four ID links across parsed sources. Nearby applies to windows only. Verified ID means equal values. Check the evidence before inferring causation.</small>
+<details id="traceDetails" hidden><summary>Coverage by source</summary><div id="traceSources"></div></details>
+</div>
+<p id="coverage"></p>
+<div id="axis"></div><div id="lanes"></div>
+<div class="profileBar" id="timeTabs"><button id="placed">Chronological</button><button id="unplaced">Unplaced</button>
+<select id="filterSource" aria-label="Filter events by source"></select><button id="showSelection">Selected row</button><span class="flex"></span>
+<button id="backTime" aria-label="Previous events" data-icon="up"></button><button id="forwardTime" aria-label="Next events" data-icon="down"></button></div>
+<p id="timeStatus" role="status"></p><div id="events"></div>
+</div></dialog>
+<dialog id="comparison" aria-labelledby="compareTitle">
+<div class="profileBar"><h3 id="compareTitle">Compare clocks</h3><span class="flex"></span><button data-close data-icon="x" aria-label="Close comparison"></button></div>
+<p>Compare original UTC times in the current windows. Only one-to-one IDs qualify. Verify that both rows describe the same instant. Processing and network delays can mimic offset or drift.</p>
+<div class="profileBar">
+<label>Reference<select id="reference"></select></label>
+<label>Compare<select id="target"></select></label>
+<label>Shared identifier<select id="anchorRole"></select></label>
+</div>
+<p id="estimate" role="status"></p><p id="method"></p>
+<div class="profileBar"><h2>Matched observations</h2><span class="flex"></span><button id="previousPairs">Previous</button><button id="nextPairs">Next</button></div>
+<div id="pairs"></div>
+</dialog>
+<dialog id="clock" aria-labelledby="clockTitle">
+<form id="clockForm">
+<div class="profileBar"><h3 id="clockTitle">Source time</h3><span class="flex"></span><button type="button" data-close aria-label="Close time settings" data-icon="x"></button></div>
+<p id="candidate"></p>
+<div class="clockFields">
+<label>Timestamp or date<select id="dateField"></select></label>
+<label>Separate time<select id="timeField"></select></label>
+<label>Date order<select id="dateOrder"><option value="">Ask when ambiguous</option><option value="DMY">Day first</option><option value="MDY">Month first</option></select></label>
+<label>Unix units<select id="epoch"><option value="">Infer by length</option><option value="s">Seconds</option><option value="ms">Milliseconds</option></select></label>
+<label>Zone when absent<input id="zone" placeholder="UTC, Europe/Paris or +02:00" maxlength="80"></label>
+<label>Repeated hour<select id="fold"><option value="">Leave unplaced</option><option value="earlier">Earlier instant</option><option value="later">Later instant</option></select></label>
+<label>Clock adjustment (ms)<input id="shift" type="number" step="1" required></label>
+<label>Window starts at row<input id="startAt" type="number" min="1" required></label>
+</div>
+<p>Recorded zones take priority. Positive adjustments move events later. Changes affect this source in this tab only.</p>
+<div id="clockError" role="alert"></div>
+<div class="profileBar"><button type="button" id="resetClock">Reset settings</button><span class="flex"></span><button type="button" data-close>Cancel</button><button class="go" id="applyTime">Apply</button></div>
+</form></dialog>
+<dialog id="payment" aria-labelledby="caseTitle">
+<div class="profileBar"><h2>Sample investigation · TX-88492</h2><span class="flex"></span><button data-close data-icon="x" aria-label="Close investigation"></button></div>
+<h3 id="caseTitle">The missing payment</h3>
+<p>Checkout returned HTTP 502. Did the gateway reject the payment? Follow the transaction into the ledger and check the clocks before drawing a conclusion.</p>
+<div id="caseStatus" role="status"></div>
+<div id="caseBody" hidden>
+<details id="calibration"><summary>Inspect clock evidence</summary>
+<p>Checkout uses ISO UTC. The gateway records day-first CSV dates in UTC. The ledger uses Unix milliseconds. All five clock checks represent simultaneous events in this fictional system. Corrections reverse each median offset relative to checkout.</p>
+<div id="checks"></div></details>
+<div class="profileBar"><h2>Event order · UTC</h2><span class="flex"></span><button id="observed" aria-pressed="true">Recorded</button><button id="adjusted" aria-pressed="false">Apply corrections</button></div>
+<p id="caseHint" role="status"></p>
+<div id="caseEvents" aria-label="Transaction events" role="group"></div>
+<div id="caseEvidence"><strong id="caseRecord"></strong><p id="caseLink"></p><pre id="caseRaw" tabindex="0"></pre></div>
+<div id="finding" hidden><h2>Finding</h2><p>The ledger reports a 5,000 ms lock wait and rollback. The adjusted sequence supports a timeout propagating through the gateway to checkout. These logs do not identify the lock holder or establish why the lock was unavailable.</p></div>
+<div class="profileBar"><small>Replaces the example logs and their bookmarks with these three samples.</small><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
+</div></dialog>
+<dialog id="guide"><h3>Keyboard shortcuts</h3><dl>
+<dt>R</dt><dd>Prepare an investigation report</dd><dt>Ctrl S</dt><dd>Save or restore a workspace</dd><dt>N</dt><dd>Annotate selected record</dd>
+<dt>Ctrl O</dt><dd>Open local files</dd><dt>Ctrl F</dt><dd>Find exact text</dd><dt>Ctrl Shift F</dt><dd>Search &amp; analyze</dd><dt>Ctrl G</dt><dd>Go to line</dd><dt>F3 / Shift F3</dt><dd>Next / previous match</dd>
+<dt>↑ ↓ / PgUp PgDn</dt><dd>Move through lines</dd><dt>Home / End</dt><dd>First / last indexed line</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Esc</dt><dd>Cancel search</dd></dl>
+<p>Search is case sensitive. Use Parser for grouping and overrides, then Fields to inspect a record. Times appear exactly as recorded. Use Workspace to keep bookmarks and notes. Reselect the original logs to restore.</p>
+<p>Log Meridian · v1.0.0 base · Phase 12 · Local processing</p>
+<button data-close class="go">Done</button></dialog>
+<script>/*viewer*/</script>
+</body></html>

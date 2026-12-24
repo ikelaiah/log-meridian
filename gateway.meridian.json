@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Gateway CSV",
+  "format": "delimited",
+  "delimiter": ",",
+  "header": true,
+  "prefix": "",
+  "mappings": {
+    "event_time": "Timestamp",
+    "priority": "Severity",
+    "payment_ref": "Transaction ID",
+    "activity": "Correlation ID",
+    "request_id": "Request ID",
+    "description": "Message"
+  }
+}

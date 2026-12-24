@@ -1,0 +1,1 @@
+{"compilerOptions":{"moduleResolution":"bundler","paths":{"saxes":["./src/saxes-api.d.ts"]},"target":"ES2022","module":"ES2022","strict":true,"outDir":"dist","lib":["ES2022","WebWorker"],"noEmitOnError":true},"include":["src/*.ts"]}

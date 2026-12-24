@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Log Meridian • LM-001</title>
+<style>body{font:16px system-ui;background:#151b22;color:#edf5ff;max-width:980px;margin:5vh auto;padding:1rem}small,label{color:#a7deda}button,input,select{font:inherit;background:#253343;border:1px solid #60758c;color:inherit;padding:.45rem;margin:.3rem}button{cursor:pointer}progress{width:100%;accent-color:#60d6c7}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1319;padding:1rem;max-height:45vh;overflow:auto}</style>
+<small>LOG MERIDIAN / LM-001</small><h1>Large-file engine lab</h1>
+<label>Local files <input type=file multiple id=files></label><button id=scan>Index all</button><button id=cancel>Cancel</button><button id=close>Close files</button>
+<p><label>Source <select id=source></select></label><label>Row (zero-based) <input id=row type=number min=0 value=0></label><button id=get>Retrieve</button></p>
+<p><label>UTF-8 literal <input id=query value="WARN" maxlength=4096></label><button id=search>Count across files</button></p>
+<progress aria-label="Bytes read" value=0></progress>
+<p role=status id=status>Choose up to 32 files. Session only.</p><pre id=out></pre>
+<script type=module src="lab.js"></script></html>

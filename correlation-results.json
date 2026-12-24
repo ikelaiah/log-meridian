@@ -1,0 +1,42 @@
+{
+  "node": "v25.8.1",
+  "seed": 4021,
+  "records": 1500,
+  "traces": 250,
+  "correct": 750,
+  "extra": 0,
+  "missed": 0,
+  "traceMs": 427.70500000000004,
+  "clockRuns": [
+    {
+      "ppm": -50,
+      "trials": 20,
+      "flagged": 20,
+      "meanAbsoluteErrorPpm": 0.05325317118717408
+    },
+    {
+      "ppm": -10,
+      "trials": 20,
+      "flagged": 20,
+      "meanAbsoluteErrorPpm": 0.02450980392158053
+    },
+    {
+      "ppm": 0,
+      "trials": 20,
+      "flagged": 0,
+      "meanAbsoluteErrorPpm": 0.015151515151515152
+    },
+    {
+      "ppm": 10,
+      "trials": 20,
+      "flagged": 20,
+      "meanAbsoluteErrorPpm": 0.019841269841278476
+    },
+    {
+      "ppm": 50,
+      "trials": 20,
+      "flagged": 20,
+      "meanAbsoluteErrorPpm": 0.10251286760019127
+    }
+  ]
+}

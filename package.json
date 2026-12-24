@@ -1,0 +1,39 @@
+{
+  "name": "log-meridian",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && tsc -p viewer && node build.mjs",
+    "test": "npm run build && node --test test.mjs performance.test.mjs structured.test.mjs formats.test.mjs time.test.mjs correlation.test.mjs whole-trace.test.mjs query.test.mjs order.test.mjs workspace.test.mjs library.test.mjs index-cache.test.mjs report.test.mjs release.test.mjs",
+    "bench:whole-trace": "npm run build && node structured-bench.mjs --release --io --ladder --whole-trace",
+    "bench:libraries": "npm run build && node structured-bench.mjs --release --io --ladder --libraries",
+    "bench:indexes": "npm run build && node structured-bench.mjs --release --io --ladder --indexes",
+    "bench:report": "npm run build && node structured-bench.mjs --release --io --ladder --report",
+    "bench:workspace": "npm run build && node structured-bench.mjs --release --io --ladder --workspace",
+    "bench:performance": "npm run build && node structured-bench.mjs --release --io --ladder",
+    "bench:mixed": "npm run build && node structured-bench.mjs --mixed",
+    "bench:release": "npm run build && node structured-bench.mjs --release",
+    "bench:scale": "npm run build && node structured-bench.mjs --scale",
+    "bench:order": "npm run build && node order-bench.mjs",
+    "bench:analysis": "npm run build && node structured-bench.mjs --analysis",
+    "bench:trace": "npm run build && node structured-bench.mjs --trace",
+    "bench:time": "npm run build && node structured-bench.mjs --timeline",
+    "lab": "npm run build && node serve.mjs",
+    "bench": "npm run build && node bench.mjs",
+    "test:viewer": "npm run build && node viewer-test.mjs && node workspace-viewer-test.mjs && node report-viewer-test.mjs && node index-cache-viewer-test.mjs && node library-viewer-test.mjs && node whole-trace-viewer-test.mjs",
+    "bench:viewer": "npm run build && node viewer-bench.mjs",
+    "bench:structured": "npm run build && node structured-bench.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.55.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "re2js": "2.13.0",
+    "saxes": "6.0.0"
+  }
+}

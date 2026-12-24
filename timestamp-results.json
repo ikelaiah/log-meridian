@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-23T22:37:00.216Z",
+  "browser": "159.0.8154.113",
+  "bytes": 1488890,
+  "rows": 25000,
+  "runs": [
+    {
+      "version": "baseline",
+      "ms": 3483.5,
+      "status": "25,000 matched · 0 oversized or framing-damaged records skipped · headers excluded",
+      "unplaced": "0 unplaced · 0 spikes (at least 3× the median occupied bucket with 5+ occupied buckets)."
+    },
+    {
+      "version": "current",
+      "ms": 391.5,
+      "status": "25,000 matched · 0 oversized or framing-damaged records skipped · headers excluded · File order",
+      "unplaced": "0 unplaced · 0 spikes (at least 3× the median occupied bucket with 5+ occupied buckets)."
+    },
+    {
+      "version": "current",
+      "ms": 420,
+      "status": "25,000 matched · 0 oversized or framing-damaged records skipped · headers excluded · File order",
+      "unplaced": "0 unplaced · 0 spikes (at least 3× the median occupied bucket with 5+ occupied buckets)."
+    },
+    {
+      "version": "baseline",
+      "ms": 3503.5,
+      "status": "25,000 matched · 0 oversized or framing-damaged records skipped · headers excluded",
+      "unplaced": "0 unplaced · 0 spikes (at least 3× the median occupied bucket with 5+ occupied buckets)."
+    },
+    {
+      "version": "baseline",
+      "ms": 3764.9000000059605,
+      "status": "25,000 matched · 0 oversized or framing-damaged records skipped · headers excluded",
+      "unplaced": "0 unplaced · 0 spikes (at least 3× the median occupied bucket with 5+ occupied buckets)."
+    },
+    {
+      "version": "current",
+      "ms": 384.10000002384186,
+      "status": "25,000 matched · 0 oversized or framing-damaged records skipped · headers excluded · File order",
+      "unplaced": "0 unplaced · 0 spikes (at least 3× the median occupied bucket with 5+ occupied buckets)."
+    }
+  ]
+}
