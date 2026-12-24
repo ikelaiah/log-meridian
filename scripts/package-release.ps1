@@ -35,6 +35,7 @@ $measurements = $ladders + $mixedChecks + @(
 )
 $offline = @(
     'Log-Meridian.html', 'LICENSE', 'LICENSE-saxes', 'README.md', 'SECURITY.md', 'CONTRIBUTING.md',
+    'docs/USER-GUIDE.md', 'docs/BENCHMARKS.md',
     'docs/PARSER-GUIDE.md', 'docs/parser-profile-v1.schema.json', 'docs/gateway.meridian.json', 'docs/missing-payment.png'
 ) + @($measurements | ForEach-Object { "benchmarks/results/$_" })
 $source = $offline + @(
