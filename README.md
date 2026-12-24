@@ -2,11 +2,13 @@
 
 Many formats. Many clocks. One timeline.
 
-**[Open the live demo](https://ikelaiah.github.io/log-meridian/)** · [Download the offline viewer](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.1) · [10 GiB benchmarks](#phase-15-measurements)
+**[Open the live demo preview](https://ikelaiah.github.io/log-meridian/)** · [Download v1.0.0-rc.1](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.1) · [10 GiB benchmarks](#phase-15-measurements)
 
 Log Meridian helps you investigate large logs in your browser. Follow a transaction across JSON, CSV and plain text, compare system clocks and inspect the original records behind each finding.
 
-**Try the missing payment.** Checkout returned HTTP 502, but the ledger says the timeout happened later. [Open the demo](https://ikelaiah.github.io/log-meridian/) and select **Try investigation** next to the example filename. Choose **Inspect clock evidence**, then **Apply corrections**. Which event happened first? The demo includes three fictional logs, so you can explore it without installing anything or supplying a file.
+**Try the missing payment.** Checkout returned HTTP 502, but the ledger says the timeout happened later. [Open the demo](https://ikelaiah.github.io/log-meridian/) and select **Try investigation**. Choose **Inspect clock evidence**, then **Apply corrections**. Which event happened first? The demo includes three fictional logs, so you can explore it without installing anything or supplying a file.
+
+**Before opening private logs**, select **Local only** in the demo header to review processing, browser storage, exports and verification steps. The [preview source](https://github.com/ikelaiah/log-meridian/tree/feat/viewer/redesign-investigation-interface) includes a revised interface. The [offline release candidate](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.1) retains the original interface and checksums.
 
 [![Try the missing payment investigation with six adjusted events and the original ledger record](missing-payment.png)](https://ikelaiah.github.io/log-meridian/)
 
@@ -34,7 +36,7 @@ The [parser guide](PARSER-GUIDE.md#check-a-dedicated-parser) explains XML paths,
 
 ### The missing payment
 
-Select **Try investigation** next to the example filename. With your own files open, the sample button is hidden. Open a separate copy of the app to keep your investigation intact.
+Select **Try investigation** above the search bar in the preview or beside the example filename in v1.0.0-rc.1. With your own files open, the sample button is hidden. Open a separate copy of the app to keep your investigation intact.
 
 1. Read the recorded UTC order. The gateway appears to start before the request, and the ledger timeout appears after the HTTP 502.
 2. Open **Inspect clock evidence**. The fixture defines five simultaneous observations on each system, independent of the failed transaction. Checkout is the reference. Gateway is 4.800 seconds slow and Ledger is 12.400 seconds fast. A shared identifier in real logs does not guarantee simultaneity.
