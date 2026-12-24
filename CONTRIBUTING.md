@@ -21,7 +21,7 @@ Edit the TypeScript files and viewer template. The build regenerates `dist/` and
 - `tests/` contains the Node tests. The browser workflows in `tests/viewer/` run separately with `npm run test:viewer`.
 - `benchmarks/` contains the harnesses and fixture generators. Keep published measurements in `benchmarks/results/`. New reports default to the ignored `benchmarks/local/` directory.
 - `scripts/` contains the build and release tools. `lab/` serves the root `index.html` for the experiment described in `docs/LM-001.md`.
-- `docs/` contains the parser guide, schema, sample profile, screenshot and experiment notes.
+- `docs/` contains the [user guide](docs/USER-GUIDE.md), parser reference, sample profile, screenshot and [benchmark history](docs/BENCHMARKS.md).
 - `src/engine.ts`, `pages.ts` and `framing.ts` handle indexing, retrieval and logical record boundaries.
 - `src/parser.ts`, `xml.ts`, `web-logs.ts`, `time.ts` and `correlation.ts` hold the interpretation rules. Keep raw evidence available. Update the [profile schema](docs/parser-profile-v1.schema.json), [authoring guide](docs/PARSER-GUIDE.md) and compatibility tests together if the profile contract changes.
 - `src/query-worker.ts`, `scan-keys.ts`, `metrics.ts` and `order.ts` handle full-file work. Retain bounded reads, cancellation, clear coverage limits and the fallback without browser storage.

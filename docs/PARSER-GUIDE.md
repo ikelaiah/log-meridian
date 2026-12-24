@@ -8,7 +8,7 @@ A profile tells Log Meridian where records end, which fields to extract and how 
 2. In **gateway.csv**, open **Parser → Import JSON** and select [gateway.meridian.json](gateway.meridian.json). Review the sample, delimiter, header and mappings before choosing **Apply to source**. Import alone does not change a live source.
 3. Select record 7. **Fields** should show `TX-88492` as Transaction ID and `AC-991` as Correlation ID. In **Search & analyze**, try `@Transaction ID` equals `TX-88492` with only the gateway selected. Expect two matches.
 4. Applying a profile clears that source's clock choices. In **Timeline** select the gateway lane, choose `event_time`, **Day first** and **UTC**. Inspect the original and normalized times. A known vendor convention is required for ambiguous dates.
-5. Choose **Save in tab** for temporary reuse, **Profile library → Save in browser** for local persistence or **Export JSON** for one portable profile. Use **Export library** inside the [profile library](../README.md#browser-libraries) to back up all browser profiles. Review names and prefixes before sharing.
+5. Choose **Save in tab** for temporary reuse, **Profile library → Save in browser** for local persistence or **Export JSON** for one portable profile. Use **Export library** inside the [profile library](USER-GUIDE.md#browser-libraries) to back up all browser profiles. Review names and prefixes before sharing.
 
 ## Choose record boundaries
 
