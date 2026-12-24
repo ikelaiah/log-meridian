@@ -605,10 +605,9 @@ button('theme').onclick=()=>{
 button('help').onclick=()=>$<HTMLDialogElement>('guide').showModal()
 const localFile=location.protocol==='file:'
 $('demoLabel').hidden=localFile
-if(!localFile)document.title='Log Meridian · Demo preview'
 $('delivery').textContent=localFile?
   'Local file · This copy runs without a web server. Use a verified copy in a dedicated browser profile for sensitive logs.':
-  'Hosted preview · '+location.host+' serves this code and receives your page request. This preview differs from the release download. Use fictional data here and a verified offline copy for sensitive logs.'
+  'Hosted viewer · '+location.host+' serves this code and receives your page request. Use fictional data here and a verified offline copy for sensitive logs.'
 $('reviewLinks').hidden=localFile
 for(const el of document.querySelectorAll<HTMLButtonElement>('[data-close]')) el.onclick=()=>el.closest('dialog')?.close()
 button('clear').onclick=clear

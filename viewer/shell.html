@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
-<title>Log Meridian · Local log viewer</title>
+<title>Log Meridian · v{{version}}</title>
 <style>/*styles*/</style>
 </head>
 <body>
 <header>
 <div class="identity">
 <svg class="logo" viewBox="0 0 36 36" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7"><circle cx="18" cy="18" r="14"/><ellipse cx="18" cy="18" rx="6" ry="14" transform="rotate(30 18 18)"/><path d="M1 18h34M27 2 9 34"/></g><circle fill="currentColor" stroke="#122338" stroke-width="1.5" cx="25" cy="18" r="4"/></svg>
-<div class="wordmark"><h1>Log Meridian</h1><span id="demoLabel" hidden>Demo preview</span></div>
+<div class="wordmark"><h1>Log Meridian</h1><span id="demoLabel" hidden>Hosted viewer</span></div>
 <button id="sidebar" aria-label="Toggle sources" data-icon="panel"></button>
 </div>
 <button class="primary" id="open" data-icon="folder">Open files</button><input hidden type="file" multiple id="files">
@@ -35,7 +35,7 @@
 <p>Scripts, styles and workers are bundled. The page’s Content Security Policy blocks script connections and form submissions.</p>
 <p>Use fictional data. Open Developer Tools → Network, reload, then clear the list. Search and trace the examples. Expect no new requests from the viewer.</p>
 <p>Before opening a downloaded release, compare the SHA-256 of <code>Log-Meridian.html</code> with the trusted checksum for that version. Use a dedicated browser profile.</p>
-<p id="reviewLinks" hidden>Open on GitHub · <a href="https://github.com/ikelaiah/log-meridian/blob/feat/viewer/redesign-investigation-interface/SECURITY.md" target="_blank" rel="noreferrer">Preview security notes</a> · <a href="https://github.com/ikelaiah/log-meridian/releases" target="_blank" rel="noreferrer">Releases and checksums</a></p>
+<p id="reviewLinks" hidden>Open on GitHub · <a href="https://github.com/ikelaiah/log-meridian/blob/v{{version}}/SECURITY.md" target="_blank" rel="noreferrer">Security notes</a> · <a href="https://github.com/ikelaiah/log-meridian/releases/tag/v{{version}}" target="_blank" rel="noreferrer">Release and checksums</a></p>
 </details>
 <details><summary>Remove saved data</summary>
 <p>Closing the tab leaves browser saves intact. Use <strong>Workspace → Restore</strong> to remove saved workspaces, reusable indexes and libraries. Use <strong>Search &amp; analyze → Clear temporary indexes</strong> after an interrupted sort. Remove downloaded files separately.</p>
@@ -350,7 +350,7 @@
 <dt>Ctrl O</dt><dd>Open local files</dd><dt>Ctrl F</dt><dd>Find exact text</dd><dt>Ctrl Shift F</dt><dd>Search &amp; analyze</dd><dt>Ctrl G</dt><dd>Go to line</dd><dt>F3 / Shift F3</dt><dd>Next / previous match</dd>
 <dt>↑ ↓ / PgUp PgDn</dt><dd>Move through lines</dd><dt>Home / End</dt><dd>First / last indexed line</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Esc</dt><dd>Cancel search</dd></dl>
 <p>Search is case sensitive. Use Parser for grouping and overrides, then Fields to inspect a record. Times appear exactly as recorded. Use Workspace to keep bookmarks and notes. Reselect the original logs to restore.</p>
-<p>Log Meridian · v1.0.0 base · Phase 12 · Local processing</p>
+<p>Log Meridian · v{{version}} · Local processing</p>
 <button data-close class="go">Done</button></dialog>
 <script>/*viewer*/</script>
 </body></html>

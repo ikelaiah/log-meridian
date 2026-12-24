@@ -1,6 +1,6 @@
 {
   "name": "log-meridian",
-  "version": "1.0.0",
+  "version": "1.0.0-rc.2",
   "license": "MIT",
   "private": true,
   "type": "module",

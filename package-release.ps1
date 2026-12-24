@@ -3,7 +3,10 @@ param([string]$Destination = (Join-Path $PSScriptRoot 'release'), [switch]$Phase
 
 $ErrorActionPreference = 'Stop'
 $version = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'package.json') -Raw | ConvertFrom-Json).version
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable package version.' }
+if ($version -cnotmatch '^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?\z') { throw 'Expected a stable or release candidate version.' }
+if (!(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Log-Meridian.html') -Raw).Contains("<title>Log Meridian · v$version</title>")) {
+    throw 'Viewer version differs from package.json. Rebuild before packaging.'
+}
 $folder = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination))
 if (([int]$Phase8.IsPresent + [int]$Phase9.IsPresent + [int]$Phase10.IsPresent + [int]$Phase11.IsPresent + [int]$Phase12.IsPresent + [int]$Phase13.IsPresent + [int]$Phase14.IsPresent + [int]$Phase15.IsPresent) -gt 1) { throw 'Choose only one development archive label.' }
 $base = if ($Phase15) { 'log-meridian-phase15' } elseif ($Phase14) { 'log-meridian-phase14' } elseif ($Phase13) { 'log-meridian-phase13' } elseif ($Phase12) { 'log-meridian-phase12' } elseif ($Phase11) { 'log-meridian-phase11' } elseif ($Phase10) { 'log-meridian-phase10' } elseif ($Phase9) { 'log-meridian-phase9' } elseif ($Phase8) { 'log-meridian-phase8' } else { "log-meridian-$version" }

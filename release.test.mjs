@@ -61,6 +61,10 @@ test('offline build contains notices, version and no external document resources
   const html=await read('Log-Meridian.html')
   const pkg=JSON.parse(await read('package.json'))
   assert.ok(html.includes('Log Meridian · v'+pkg.version))
+  assert.ok(html.includes('<title>Log Meridian · v'+pkg.version+'</title>'))
+  assert.ok(html.includes('Log Meridian · v'+pkg.version+' · Local processing'))
+  assert.ok(html.includes('/blob/v'+pkg.version+'/SECURITY.md'))
+  assert.doesNotMatch(html,/\{\{version\}\}|Demo preview|Hosted preview/)
   assert.ok(html.includes(await read('LICENSE')))
   for(const dep of ['@js-temporal/polyfill','jsbi','re2js','xmlchars']){
     assert.ok(html.includes(await read('node_modules/'+dep+'/LICENSE')))

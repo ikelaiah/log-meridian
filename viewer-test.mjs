@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 
+const {version}=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8'))
 const browser=await chromium.launch({channel:process.env.LM_BROWSER||'chrome'})
 const page=await browser.newPage({viewport:{width:1440,height:900}})
 const errors=[]
@@ -35,12 +36,13 @@ async function checkHostedViewer(){
     await hosted.goto(url)
     await hosted.waitForSelector('#line9.selected')
     await hosted.locator('#privacy').click()
-    assert.match(await hosted.locator('#delivery').innerText(),/Hosted preview.*demo\.invalid/)
-    assert.equal(await hosted.locator('#demoLabel').innerText(),'Demo preview')
+    assert.match(await hosted.locator('#delivery').innerText(),/Hosted viewer.*demo\.invalid/)
+    assert.equal(await hosted.locator('#demoLabel').innerText(),'Hosted viewer')
     assert.ok(await hosted.locator('#demoLabel').isVisible())
-    assert.match(await hosted.title(),/Demo preview/)
+    assert.equal(await hosted.title(),'Log Meridian · v'+version)
     await hosted.locator('#handling summary').first().click()
     assert.ok(await hosted.locator('#reviewLinks').isVisible())
+    assert.equal(await hosted.locator('#reviewLinks a').last().getAttribute('href'),'https://github.com/ikelaiah/log-meridian/releases/tag/v'+version)
     await hosted.keyboard.press('Escape')
     await hosted.locator('#files').setInputFiles({name:'example.log',mimeType:'text/plain',buffer:Buffer.from('requestId=private-example')})
     await hosted.waitForFunction(()=>document.querySelector('#detail').textContent==='requestId=private-example')
@@ -52,6 +54,7 @@ async function checkHostedViewer(){
 }
 try{
   await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
+  assert.equal(await page.title(),'Log Meridian · v'+version)
   await wait(()=>document.querySelector('#line9.selected'))
   await page.locator('#privacy').focus()
   await press('Enter')
