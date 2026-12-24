@@ -603,6 +603,13 @@ button('theme').onclick=()=>{
   button('theme').ariaLabel=button('theme').title='Switch to '+(dark?'light':'dark')+' theme'
 }
 button('help').onclick=()=>$<HTMLDialogElement>('guide').showModal()
+const localFile=location.protocol==='file:'
+$('demoLabel').hidden=localFile
+if(!localFile)document.title='Log Meridian · Demo preview'
+$('delivery').textContent=localFile?
+  'Local file · This copy runs without a web server. Use a verified copy in a dedicated browser profile for sensitive logs.':
+  'Hosted preview · '+location.host+' serves this code and receives your page request. This preview differs from the release download. Use fictional data here and a verified offline copy for sensitive logs.'
+$('reviewLinks').hidden=localFile
 for(const el of document.querySelectorAll<HTMLButtonElement>('[data-close]')) el.onclick=()=>el.closest('dialog')?.close()
 button('clear').onclick=clear
 button('pause').onclick=pause
@@ -651,7 +658,7 @@ grid.onkeydown=e=>{
   if(Object.hasOwn(map,e.key)){e.preventDefault();move(current.selected+map[e.key])}
 }
 document.onkeydown=e=>{
-  if(document.querySelector('dialog[open]'))return
+  if(document.querySelector('dialog[open], #handling:popover-open'))return
   const key=e.key.toLowerCase()
   if(e.ctrlKey||e.metaKey){
     if(!['o','g','f','s'].includes(key))return
@@ -669,5 +676,9 @@ document.onkeydown=e=>{
   else if(key==='n'&&!e.repeat&&!(e.target instanceof HTMLInputElement))annotate()
   else if(key==='b'&&!e.repeat&&!(e.target instanceof HTMLInputElement)) toggle()
 }
-new ResizeObserver(()=>render()).observe(grid)
+// A smaller viewport can put the selection outside the rendered page.
+new ResizeObserver(()=>{
+  if(current?.rows)move(current.selected)
+  else render()
+}).observe(grid)
 showExample()

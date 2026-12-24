@@ -8,6 +8,7 @@ export function size(n:number){
 }
 
 const paths:Record<string,string>={
+ forward:'M4 12h16m-7-7 7 7-7 7',
  report:'M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6M9 16h6',workspace:'M3 4h7l2 2h9v14H3z M7 11h10M7 15h6',note:'M5 3h14v12l-6 6H5z M13 21v-6h6M8 8h8M8 12h4',
  panel:'M3 4h18v16H3z M9 4v16',folder:'M3 18V5h7l2 3h9v4M3 19l3-8h16l-3 8Z',
  shield:'M12 2L3 6v6q1 6 9 10 8-4 9-10V6ZM8 12l3 3 5-6',moon:'M20 15A9 9 0 019 3a9 9 0 1011 12Z',

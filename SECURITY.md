@@ -2,6 +2,10 @@
 
 ## Trust boundary
 
+Choose **Local only** in the header (the shield on narrow screens) or **Review data handling** in the sidebar. The panel explains whether the page loaded from a local file or a web host. It describes the viewer's design, without monitoring traffic or certifying the host. The hosted panel offers links to GitHub that open only when selected.
+
+For a local check, open Developer Tools → Network, reload the viewer and clear the request list. Use the fictional logs to run a search and trace. Check for unexpected requests. When evaluating the hosted demo, remember that [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [IndexedDB is shared by origin](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API). A different project path on the same host does not isolate browser saves.
+
 Open a trusted copy of **Log-Meridian.html** directly in a dedicated browser profile when handling sensitive logs. The packaged viewer contains its scripts, workers, styles, Temporal, JSBI, RE2JS, saxes and xmlchars. It needs no server, telemetry, external scripts or network calls. A hosted copy still requires a request to the host to load the page. The operator of that host controls the code your browser runs.
 
 Log contents and filenames are untrusted text. The viewer builds text nodes for evidence. Parser profiles describe formats and mappings. They cannot supply scripts. Search expressions use bundled RE2JS with length, capture and program limits. Cost still depends on record size and count. Use **Cancel** for long scans. The standalone content security policy blocks connections, external resources and form submissions. It permits bundled inline script and style and local Blob workers. Do not add HTML interpolation for imported values.

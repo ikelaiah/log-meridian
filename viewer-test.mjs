@@ -17,9 +17,58 @@ const load=entries=>page.locator('#files').setInputFiles(entries.map(([name,body
 const snap=async label=>{
   if(process.env.LM_SHOTS) await page.screenshot({path:resolve(process.env.LM_SHOTS,label+'.png')})
 }
+async function checkHostedViewer(){
+  // Exercise HTTPS mode without contacting a host or submitting real data.
+  const url='https://demo.invalid/log-meridian/'
+  const context=await browser.newContext()
+  const requests=[]
+  try{
+    await context.route(/^https?:/,route=>{
+      const request=route.request()
+      requests.push([request.method(),request.url()])
+      if(requests.length===1&&request.url()===url)
+        return route.fulfill({path:resolve('Log-Meridian.html'),contentType:'text/html'})
+      return route.abort()
+    })
+    const hosted=await context.newPage()
+    hosted.on('pageerror',e=>errors.push(String(e)))
+    await hosted.goto(url)
+    await hosted.waitForSelector('#line9.selected')
+    await hosted.locator('#privacy').click()
+    assert.match(await hosted.locator('#delivery').innerText(),/Hosted preview.*demo\.invalid/)
+    assert.equal(await hosted.locator('#demoLabel').innerText(),'Demo preview')
+    assert.ok(await hosted.locator('#demoLabel').isVisible())
+    assert.match(await hosted.title(),/Demo preview/)
+    await hosted.locator('#handling summary').first().click()
+    assert.ok(await hosted.locator('#reviewLinks').isVisible())
+    await hosted.keyboard.press('Escape')
+    await hosted.locator('#files').setInputFiles({name:'example.log',mimeType:'text/plain',buffer:Buffer.from('requestId=private-example')})
+    await hosted.waitForFunction(()=>document.querySelector('#detail').textContent==='requestId=private-example')
+    await hosted.locator('#query').fill('private-example')
+    await hosted.locator('#query').press('Enter')
+    await hosted.waitForFunction(()=>document.querySelector('#hits').textContent==='1 / 1')
+    assert.deepEqual(requests,[['GET',url]])
+  }finally{await context.close()}
+}
 try{
   await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
   await wait(()=>document.querySelector('#line9.selected'))
+  await page.locator('#privacy').focus()
+  await press('Enter')
+  await page.waitForSelector('#handling:popover-open')
+  assert.match(await page.locator('#delivery').innerText(),/Local file/)
+  assert.equal(await page.locator('#demoLabel').isVisible(),false)
+  assert.equal(await page.locator('#reviewLinks').isVisible(),false)
+  assert.match(await page.locator('#handling').innerText(),/IndexedDB/)
+  await press('b')
+  assert.equal(await page.locator('#marks').innerText(),'2')
+  await press('Escape')
+  await wait(()=>!document.querySelector('#handling:popover-open'))
+  await page.locator('.dataNote button').click()
+  await page.locator('#handling summary').first().click()
+  assert.match(await page.locator('#handling').innerText(),/SHA-256/)
+  await page.locator('#handling button').click()
+  await page.locator('#grid').focus()
   await snap('desk')
   await click('theme')
   await snap('dark')
@@ -45,6 +94,11 @@ try{
     await page.waitForTimeout(100)
     if(width===320)await snap('mobile')
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width)
+    assert.ok(await page.evaluate(()=>document.querySelector('header').scrollWidth<=innerWidth),'Header overflow at '+width)
+    await wait(()=>document.querySelector('#line9.selected')&&document.querySelector('#detail').textContent.includes('Ledger lock timeout'))
+    await click('privacy')
+    assert.ok(await page.locator('#handling').evaluate(el=>el.scrollWidth<=el.clientWidth))
+    await press('Escape')
   }
   await click('grid')
   await press('End')
@@ -66,6 +120,7 @@ try{
   await load([['raw.log',raw+'\r\n\nnext'],['sales.csv','time,info\n05/04/26,"a,b tx=42"\n'],['api.json','{"details":{"id":"tx=42"},"ts":123}'],['empty.txt','']])
   await wait(()=>document.querySelector('#status').textContent.startsWith('Indexed')&&document.querySelector('#line0.selected'))
   assert.equal(await page.locator('#detail').textContent(),raw)
+  assert.equal(await page.locator('.sample').isVisible(),false)
   assert.equal(await page.locator('img').count(),0)
   await press('Control+f')
   await page.keyboard.type('tx=42')
@@ -569,6 +624,7 @@ try{
   await wait(()=>!document.querySelector('#output').hidden)
   assert.match(await page.locator('#analysisStatus').innerText(),/^3 matched/)
   await press('Escape')
+  await checkHostedViewer()
   assert.deepEqual(errors,[])
   console.log('Offline viewer checks passed',browser.version())
 }finally{
