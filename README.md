@@ -2,15 +2,21 @@
 
 Many formats. Many clocks. One timeline.
 
+**[Open the live demo](https://ikelaiah.github.io/log-meridian/)** · [Download the offline viewer](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.1) · [10 GiB benchmarks](#phase-15-measurements)
+
+Log Meridian helps you investigate large logs in your browser. Follow a transaction across JSON, CSV and plain text, compare system clocks and inspect the original records behind each finding.
+
+**Try the missing payment.** Checkout returned HTTP 502, but the ledger says the timeout happened later. [Open the demo](https://ikelaiah.github.io/log-meridian/) and select **Try investigation** next to the example filename. Choose **Inspect clock evidence**, then **Apply corrections**. Which event happened first? The demo includes three fictional logs, so you can explore it without installing anything or supplying a file.
+
+[![Try the missing payment investigation with six adjusted events and the original ledger record](missing-payment.png)](https://ikelaiah.github.io/log-meridian/)
+
+[Sample walkthrough](#the-missing-payment) · [Trace all files](#trace-all-files) · [Browser libraries](#browser-libraries) · [Reuse indexes](#reuse-local-indexes) · [Prepare a report](#prepare-an-investigation-report) · [Write a profile](PARSER-GUIDE.md) · [Security](SECURITY.md) · [Contribute](CONTRIBUTING.md)
+
 ## Start an offline investigation
 
-Investigate large logs from different applications in your browser. Follow identifiers across files, compare clocks and return to the records behind each finding. Processing stays on your device.
+For sensitive logs, use a trusted offline copy. Extract the offline archive and open [Log-Meridian.html](Log-Meridian.html) in Chrome or Edge. The standalone file includes its workers, libraries and license notices. You can copy it by itself. No installation, local web server or internet connection is required. Open or drop files onto the viewer to replace the examples.
 
-[Open the viewer](Log-Meridian.html) · [Try the sample](#the-missing-payment) · [Trace all files](#trace-all-files) · [Browser libraries](#browser-libraries) · [Reuse indexes](#reuse-local-indexes) · [Prepare a report](#prepare-an-investigation-report) · [View measurements](#phase-15-measurements) · [Write a profile](PARSER-GUIDE.md) · [Security](SECURITY.md) · [Contribute](CONTRIBUTING.md)
-
-Extract the offline archive and open **Log-Meridian.html** in Chrome or Edge. The standalone file includes its workers, libraries and license notices. You can copy it by itself. No installation, local web server or internet connection is required. For static hosting, serve this HTML file as the site's index. The source tree's original `index.html` opens the LM-001 engineering lab.
-
-For a first run, choose **Try investigation**. The [missing payment example](#the-missing-payment) shows how a transaction crosses three systems with different clocks. To investigate your own logs, open or drop files onto the viewer.
+For static hosting, serve `Log-Meridian.html` as the site's index. The source tree's original `index.html` opens the LM-001 engineering lab.
 
 Start with one record and use **Timeline → Trace selected → Trace all files** to follow identifiers into other systems. Review the field-by-field explanation and coverage before drawing conclusions.
 
@@ -29,8 +35,6 @@ The [parser guide](PARSER-GUIDE.md#check-a-dedicated-parser) explains XML paths,
 ### The missing payment
 
 Select **Try investigation** next to the example filename. With your own files open, the sample button is hidden. Open a separate copy of the app to keep your investigation intact.
-
-![The missing payment with six adjusted events and the original ledger record](missing-payment.png)
 
 1. Read the recorded UTC order. The gateway appears to start before the request, and the ledger timeout appears after the HTTP 502.
 2. Open **Inspect clock evidence**. The fixture defines five simultaneous observations on each system, independent of the failed transaction. Checkout is the reference. Gateway is 4.800 seconds slow and Ledger is 12.400 seconds fast. A shared identifier in real logs does not guarantee simultaneity.
