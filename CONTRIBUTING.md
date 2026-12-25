@@ -45,3 +45,9 @@ Save workspace JSON and reusable indexes in one atomic transaction. Keep string 
 For a release, inspect the source tree and rebuild after any version change. With PowerShell 7 or newer, run `pwsh -NoProfile -File ./scripts/package-release.ps1`. The script checks the viewer version, creates offline and source ZIPs with SHA-256 checksums under `release/` and verifies each archived file. Use `-Destination` with an empty directory for another run. Publishing is separate.
 
 To compare the HTML with the release checksums, match the source line endings and tool versions used on Windows (Node 25.8.1 and npm 11.11.0). Run `Get-FileHash Log-Meridian.html` in PowerShell or `sha256sum Log-Meridian.html` on Linux.
+
+## Publish the viewer on GitHub Pages
+
+When publishing a release, including a release candidate, update the README download links and checksum filename for that tag. Verify the release's `Log-Meridian.html` against its published SHA-256 checksum, then copy it unchanged to `index.html` on the `gh-pages` branch. Keep `.nojekyll` and the license files in place.
+
+After deployment, download the [online viewer](https://ikelaiah.github.io/log-meridian/) and confirm its SHA-256 matches the same release checksum. Check that the page shows **Hosted viewer** and the downloaded file shows **Local file** under **Local only**.

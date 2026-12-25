@@ -1,6 +1,6 @@
 # Log Meridian user guide
 
-[Start with the demo or open logs offline](../README.md) · [Parser profiles](PARSER-GUIDE.md) · [Security and local data](../SECURITY.md) · [Implementation notes](IMPLEMENTATION.md)
+[Open Log Meridian](https://ikelaiah.github.io/log-meridian/) · [Open logs offline](../README.md#open-your-own-logs-offline) · [Parser profiles](PARSER-GUIDE.md) · [Security and local data](../SECURITY.md) · [Implementation notes](IMPLEMENTATION.md)
 
 | Task | Sections |
 | --- | --- |

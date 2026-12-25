@@ -14,7 +14,7 @@ Include the release version, browser, operating system, impact and the smallest 
 2. Choose **Local only** (the shield on narrow screens) or **Review data handling**. Confirm it says **Local file**. This panel describes how the page loaded. It cannot verify the code or monitor traffic.
 3. To check network activity, open **Developer Tools → Network**, reload and clear the request list. Search and trace the fictional examples. Expect no new requests from the viewer. Investigate unexpected traffic before opening private files.
 
-A hosted viewer runs code supplied by its host. [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Use the demo with fictional data. If you host the viewer yourself, use a dedicated origin. [Browser storage is shared by origin](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API), so a different path on the same site does not isolate saved data.
+A hosted viewer runs code supplied by its host. [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Use fictional data in the online viewer. If you host the viewer yourself, use a dedicated origin. [Browser storage is shared by origin](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API), so a different path on the same site does not isolate saved data.
 
 ## Data lifecycle
 

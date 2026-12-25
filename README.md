@@ -2,15 +2,17 @@
 
 Many formats. Many clocks. One timeline.
 
-Log Meridian lets you search large log files in your browser, trace a transaction across systems and compare timestamps against the original records. The standalone viewer works offline without installation.
+Log Meridian lets you search large log files in your browser, trace a transaction across systems and compare timestamps against the original records.
 
-**[Try the live demo](https://ikelaiah.github.io/log-meridian/)** · [Download v1.0.0-rc.2](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.2) · [User guide](docs/USER-GUIDE.md)
+**[Open Log Meridian](https://ikelaiah.github.io/log-meridian/)** · [Download for offline use](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.2) · [User guide](docs/USER-GUIDE.md)
 
-## Try the missing payment
+The online viewer and the offline download have the same features. Both run in your browser without installation. For sensitive logs, use a [verified offline copy](#open-your-own-logs-offline).
+
+## Explore a sample investigation
 
 Checkout returned HTTP 502. The ledger timestamp puts the lock timeout *after* that error. Which happened first?
 
-1. Open the [demo](https://ikelaiah.github.io/log-meridian/) and select **Try investigation**. It includes three fictional logs.
+1. Open [Log Meridian](https://ikelaiah.github.io/log-meridian/) and select **Try investigation**. It includes three fictional logs.
 2. Choose **Inspect clock evidence**, then **Apply corrections**. The ledger clock was 12.4 seconds fast. The timeout now appears 160 ms before the HTTP 502.
 3. Select **Lock timeout** to read the original record. Choose **Inspect in viewer** to follow the transaction across all three logs.
 
@@ -18,7 +20,7 @@ Checkout returned HTTP 502. The ledger timestamp puts the lock timeout *after* t
 
 ## Open your own logs offline
 
-For sensitive logs, use a verified offline copy in a dedicated browser profile. The demo runs on GitHub Pages. Review [how Log Meridian handles local data](SECURITY.md) before opening private files.
+For sensitive logs, use a verified offline copy in a dedicated browser profile. GitHub Pages serves the online viewer. Use fictional data there. Review [how Log Meridian handles local data](SECURITY.md) before opening private files.
 
 1. Download the standalone HTML or offline ZIP from the [release page](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.2). Compare its SHA-256 with the matching entry in `log-meridian-1.0.0-rc.2-SHA256SUMS.txt`. On Windows, use `Get-FileHash .\Log-Meridian.html` for the standalone file.
 2. Extract the ZIP if needed. Open [Log-Meridian.html](Log-Meridian.html) in Chrome or Edge. Check that **Local only** shows **Local file**.
