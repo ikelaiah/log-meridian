@@ -19,6 +19,8 @@ Edit the TypeScript sources, viewer template and styles. The build regenerates `
 
 ## Where to work
 
+See the [implementation notes](docs/IMPLEMENTATION.md) for parsing, search, trace coverage, clock estimates and storage rules.
+
 | Area | Files and checks |
 | --- | --- |
 | Reading files | `src/engine.ts`, `src/pages.ts` and `src/framing.ts` handle indexing, retrieval and record boundaries. Test records that cross read boundaries. |
