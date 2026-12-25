@@ -1,14 +1,19 @@
-# Log Meridian
+# 🧭 Log Meridian
 
-Many formats. Many clocks. One timeline.
+[![Latest stable release](https://img.shields.io/github/v/release/ikelaiah/log-meridian?sort=semver)](https://github.com/ikelaiah/log-meridian/releases)
+[![MIT license](https://img.shields.io/badge/license-MIT-66ddd0)](LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+[![Works offline](https://img.shields.io/badge/works-offline-66ddd0)](#open-your-own-logs-offline)
+
+![Log Meridian — Many formats. Many clocks. One timeline.](docs/assets/log-meridian-banner.svg)
 
 Log Meridian lets you search large log files in your browser, trace a transaction across systems and compare timestamps against the original records.
 
-**[Open Log Meridian](https://ikelaiah.github.io/log-meridian/)** · [Download for offline use](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.2) · [User guide](docs/USER-GUIDE.md)
+**[Open Log Meridian](https://ikelaiah.github.io/log-meridian/)** · [Download for offline use](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0) · [User guide](docs/USER-GUIDE.md)
 
 The online viewer and the offline download have the same features. Both run in your browser without installation. For sensitive logs, use a [verified offline copy](#open-your-own-logs-offline).
 
-## Explore a sample investigation
+## 🔎 Explore a sample investigation
 
 Checkout returned HTTP 502. The ledger timestamp puts the lock timeout *after* that error. Which happened first?
 
@@ -18,15 +23,17 @@ Checkout returned HTTP 502. The ledger timestamp puts the lock timeout *after* t
 
 [![Six events in the corrected payment timeline alongside the original ledger record](docs/missing-payment.png)](https://ikelaiah.github.io/log-meridian/)
 
-## Open your own logs offline
+<a name="open-your-own-logs-offline"></a>
+
+## 📂 Open your own logs offline
 
 For sensitive logs, use a verified offline copy in a dedicated browser profile. GitHub Pages serves the online viewer. Use fictional data there. Review [how Log Meridian handles local data](SECURITY.md) before opening private files.
 
-1. Download the standalone HTML or offline ZIP from the [release page](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.2). Compare its SHA-256 with the matching entry in `log-meridian-1.0.0-rc.2-SHA256SUMS.txt`. On Windows, use `Get-FileHash .\Log-Meridian.html` for the standalone file.
+1. Download the standalone HTML or offline ZIP from the [release page](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0). Compare its SHA-256 with the matching entry in `log-meridian-1.0.0-SHA256SUMS.txt`. On Windows, use `Get-FileHash .\Log-Meridian.html` for the standalone file.
 2. Extract the ZIP if needed. Open [Log-Meridian.html](Log-Meridian.html) in Chrome or Edge. Check that **Local only** shows **Local file**.
 3. Drop UTF-8 logs onto the viewer or press **Ctrl+O**. The first import replaces the examples. You can open up to 32 files.
 
-## Investigate a failure
+## 🕵️ Investigate a failure
 
 | Goal | What to do |
 | --- | --- |
@@ -36,14 +43,14 @@ For sensitive logs, use a verified offline copy in a dedicated browser profile. 
 | Trace a transaction | Select a record and choose **Timeline → Trace selected**. After indexing, choose **Trace all files** to search beyond the visible windows. Check the matching fields and coverage before inferring a cause. |
 | Compare timestamps | Check the time zone and date order for each source in **Timeline**. Use **Compare clocks** to inspect events that share an identifier. |
 
-## Save your work or share evidence
+## 💾 Save your work or share evidence
 
 Press **B** to bookmark a record and **N** to add a note.
 
 - **Resume later.** After indexing, choose **Workspace → Save current**, name the investigation and select **Download JSON** or **Save in browser**. Keep the original logs unchanged. Use **Workspace → Restore** to link them again. Snapshots are unencrypted and can include notes and settings.
 - **Share findings.** Press **R**, select the evidence and choose **Build preview**. Review the excerpts, notes and redactions before downloading HTML or Markdown.
 
-## Learn more
+## 📚 Learn more
 
 - The [user guide](docs/USER-GUIDE.md) covers [search filters](docs/USER-GUIDE.md#search-and-analyze), [tracing limits](docs/USER-GUIDE.md#trace-all-files), [saved indexes](docs/USER-GUIDE.md#reuse-local-indexes) and [keyboard shortcuts](docs/USER-GUIDE.md#keyboard-shortcuts).
 - The [parser guide](docs/PARSER-GUIDE.md) explains how to map fields and reuse profiles.
