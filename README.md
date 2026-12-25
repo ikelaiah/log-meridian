@@ -45,5 +45,5 @@ Press **B** to bookmark a record and **N** to add a note.
 
 - The [user guide](docs/USER-GUIDE.md) covers [search filters](docs/USER-GUIDE.md#search-and-analyze), [tracing limits](docs/USER-GUIDE.md#trace-all-files), [saved indexes](docs/USER-GUIDE.md#reuse-local-indexes) and [keyboard shortcuts](docs/USER-GUIDE.md#keyboard-shortcuts).
 - The [parser guide](docs/PARSER-GUIDE.md) explains how to map fields and reuse profiles.
-- See [benchmarks and project history](docs/BENCHMARKS.md) for the 10 GiB results and instructions for reproducing them.
+- See [how to run benchmarks](docs/BENCHMARKS.md), the [latest 10 GiB results](docs/BENCHMARKS.md#latest-results) and [earlier measurements](docs/BENCHMARK-HISTORY.md).
 - [Contributing](CONTRIBUTING.md) explains how to build, test and package the viewer.
