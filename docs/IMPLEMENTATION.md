@@ -8,7 +8,25 @@ Discovery considers up to 128 opening records within 64 KiB, including a header.
 
 The parser handles UTF-8 with LF and CRLF. Replacement characters may appear for invalid bytes. A source uses one framing policy. Check ambiguous formats manually. Parsed previews are limited to 16 KiB per record, 64 fields and 12 nesting levels. Oversized records retain a raw preview and a diagnostic. For runaway groups the scanner recovers at a physical line boundary after 1 MiB or 4,096 lines. Diagnostics on viewed records and warnings in the opening sample are not a full-file validation count. Timestamps remain original strings or numbers. Timeline interpretations are separate from the parser output.
 
-The parser profile limit is 64 KiB. Profiles store the name, format, delimiter, header flag, prefix and explicit mappings. Sampled values and inferred mappings stay out of the export. See the [profile contract](PARSER-GUIDE.md#version-1-contract).
+### Profile validation
+
+Profiles are declarative. They store the name, format, delimiter, header flag, prefix and explicit mappings. Sampled values, inferred mappings and clock settings stay out of the export. See the [authoring guide](PARSER-GUIDE.md#version-1-contract) for the seven required properties.
+
+The viewer validates locally without downloading the [JSON Schema](parser-profile-v1.schema.json). It rejects extra properties, unknown versions, unsupported formats and unknown roles. Both the imported file and the compact JSON serialization must fit in 64 KiB. Schema character counts can differ from the runtime limits.
+
+- Names must contain non-whitespace text, exclude U+0000 through U+001F and fit in 80 UTF-16 code units.
+- Delimiters accept tab or one printable ASCII character other than double quote. Prefixes exclude CR and LF, have a 192-byte UTF-8 limit and must be nonempty in prefix mode.
+- A profile accepts up to 128 mappings. Each field name must contain 1–256 UTF-16 code units. The keys `constructor`, `prototype` and `__proto__` are reserved.
+
+### Format detection and extraction
+
+Format detection samples up to 32 opening lines for line signatures. Field discovery uses the separate record sample described above. Recognized wrappers, directives and headers remain available to **Find** but are excluded from event analysis.
+
+- **XML** groups adjacent or multiline elements. Comments, CDATA and quoted attributes do not split records. The scanner treats outer `logs`, `events`, `entries`, `records`, `root`, `eventset` and `logentries` elements as wrappers, including prefixed names. Unknown containers stay grouped. Attributes use an `@` prefix. Nested paths and named `Data` values are extracted, and repeated elements retain separate values. Extraction does not validate the document or its schema. DTDs and custom entities are disabled.
+- **IIS W3C** uses the most recent `#Fields:` directive. A dash means missing. The original date and time columns remain alongside a combined UTC `timestamp`. A header allows 4,096 UTF-16 units and 62 distinct column names of up to 128 units each. Duplicate checks ignore case. An invalid directive clears the layout. After 1,024 layout changes the next change disables trusted column mapping for subsequent rows.
+- **Apache and Nginx** share common and combined access syntax. Filenames can suggest the server. Error records use separate signatures and expose process and context fields when present.
+- **Syslog** exposes priority, numeric facility, severity, host, application and message when available. RFC 5424 structured data uses paths such as `sd.trace@123.requestId`.
+- **Mixed lines** reserves `logFormat` for the per-line classification. Values include `xml`, `iis`, `apache`, `nginx`, `access`, `syslog`, `jsonl`, `delimited` and `text`. Shared web access rows use `access`. IIS rows need a matching layout and a recognizable date, time or status. Unrecognized lines fall back to text. Automatic time selection looks for a unique timestamp per record and prefers the combined IIS timestamp. Explicit mappings apply across the source.
 
 ## Search and result navigation
 
