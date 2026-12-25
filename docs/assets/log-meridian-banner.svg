@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Log Meridian — Many formats. Many clocks. One timeline.</title>
+  <desc id="desc">Three streams of log events with different clock offsets converge at a clock and continue on a shared timeline.</desc>
+  <defs>
+    <radialGradient id="sky" cx="80%" cy="50%" r="80%">
+      <stop stop-color="#153e50"/>
+      <stop offset="1" stop-color="#091526"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#98bbff" stroke-opacity=".14"/>
+    </pattern>
+    <pattern id="ticks" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0 0V16" stroke="#91d7e8" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" fill="url(#sky)"/>
+  <rect width="1200" height="320" fill="url(#grid)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="58" y="160" font-size="84" font-weight="700" letter-spacing="-3" fill="#f2f8ff">Log <tspan fill="#66ddd0">Meridian</tspan></text>
+    <text x="62" y="214" font-size="27" fill="#d3e4f4">Many formats. Many clocks. One timeline.</text>
+  </g>
+  <g font-family="Consolas, monospace" font-size="19" stroke-width="3" stroke-linecap="round">
+    <g fill="#68d7ff">
+      <text x="626" y="48">−240 ms</text>
+      <path d="M628 68H786C865 68 852 160 950 160" stroke="#68d7ff" fill="none"/>
+      <circle cx="650" cy="68" r="6"/><circle cx="723" cy="68" r="6"/><circle cx="757" cy="68" r="6"/>
+    </g>
+    <g fill="#66ddd0">
+      <text x="626" y="140">0 ms</text>
+      <path d="M628 160H950" stroke="#66ddd0"/>
+      <circle cx="679" cy="160" r="6"/><circle cx="710" cy="160" r="6"/><circle cx="807" cy="160" r="6"/>
+    </g>
+    <g fill="#f8c278">
+      <text x="626" y="292">+12.4 s</text>
+      <path d="M628 252H786C865 252 852 160 950 160" stroke="#f8c278" fill="none"/>
+      <circle cx="661" cy="252" r="6"/><circle cx="747" cy="252" r="6"/><circle cx="786" cy="252" r="6"/>
+    </g>
+  </g>
+  <g transform="translate(960 160)">
+    <g fill="none" stroke="#66ddd0" opacity=".45">
+      <circle r="110"/>
+      <ellipse rx="77" ry="110"/>
+      <ellipse rx="32" ry="110"/>
+      <path d="M0-160V160" stroke-dasharray="5 6"/>
+    </g>
+    <circle r="66" fill="#0b2134" stroke="#d3f7ff" stroke-width="3"/>
+    <circle r="55" fill="none" stroke="#91d7e8" stroke-width="6" stroke-dasharray="2 12.4"/>
+    <path d="M-25-15L0 0 28-32" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M0 0L13 40" stroke="#f8c278" stroke-width="3"/>
+    <circle r="6" fill="#f8c278"/>
+  </g>
+  <rect x="1027" y="152" width="173" height="16" fill="url(#ticks)"/>
+  <path d="M1026 160H1200" stroke="#edfaff" stroke-width="3"/>
+  <circle cx="1056" cy="160" r="7" fill="#68d7ff"/>
+  <circle cx="1104" cy="160" r="7" fill="#f8c278"/>
+  <circle cx="1168" cy="160" r="7" fill="#66ddd0"/>
+</svg>
