@@ -2,6 +2,16 @@
 
 This reference explains how Log Meridian interprets records, limits memory use and verifies saved data. For the steps to perform an investigation, see the [user guide](USER-GUIDE.md).
 
+## Offline viewer and untrusted input
+
+The standalone HTML bundles the scripts, styles, workers, Temporal polyfill, JSBI, RE2JS, saxes and xmlchars. It runs without a server, telemetry or runtime network dependencies. Its Content Security Policy permits inline scripts and styles and local Blob workers. It blocks connections, external resources and form submissions. The hosted data panel offers GitHub links that open on user action.
+
+Treat filenames, log records and imported settings as untrusted text. Render evidence with text nodes and avoid interpolating imported values into HTML. Profiles are declarative. The [query limits](#structured-filters) constrain regex compilation, but large scans can still take time. Keep cancellation available.
+
+XML parsing operates on one bounded record at a time. The adapter rejects DTDs and entity declarations and has no external entity resolver. Decoded values and CDATA are displayed through text nodes. Framing extracts records without validating the entire document.
+
+The [offline viewer tests](../CONTRIBUTING.md#set-up-and-test) check for unexpected HTTP or HTTPS requests, page errors and console warnings or errors during the tested workflows. They exercise report redaction, workspace restoration, cache verification, profile and query validation, library imports, cancellation and cleanup of saved and temporary data. See [security and local data](../SECURITY.md) for user precautions and private reporting.
+
 ## Record discovery and framing
 
 Discovery considers up to 128 opening records within 64 KiB, including a header. It reports populated counts, observed types, distinct values and compatible patterns. An alias contributes 35 points or a pattern-only suggestion starts at 12. The remaining score uses up to 40 for compatible values (18 for name-only roles), 10 for coverage, 5 for consistent types and 10 for sample size. Fewer than three populated examples cap the score at 64. Contradictory patterns cap it at 39. Numeric timestamp suggestions without a supporting name cap at 49. These are heuristics, not probabilities. A field discovered late can still be shown without an inferred role.
@@ -94,25 +104,35 @@ The median difference is comparison time minus reference time. Positive values i
 
 Reports sort evidence by source and record. Record numbers start at one and byte positions at zero. Grouped records include their physical line range. Excerpts begin at the start of the record and stop at 2,048 UTF-16 code units. Markdown renders imported data as indented code. Changing the selected records invalidates the preview.
 
+Both downloads use the redacted preview. Report text normalizes line breaks and replaces unsafe control and direction override characters. HTML reports render text nodes with a Content Security Policy that blocks scripts. The separate aggregate JSON export omits names, filter values, text and example locations by default.
+
 ### Workspace snapshots
+
+**Save in browser** writes an unencrypted JSON snapshot to the `log-meridian-workspaces-v1` IndexedDB database. The viewer loads no workspace automatically. **Download JSON** works without IndexedDB. Closing all sources releases worker state independently of browser saves.
 
 The snapshot keeps the active source, each source's selection and scroll position, applied parser profile, field mappings, clock choices and corrections, the clock adjustment toggle, and up to 500 bookmark positions across 32 sources. Each note can contain up to 2,000 characters. The version 1 JSON limit is 8 MiB. Viewport size can affect the restored scroll position. After a grouping change, a bookmark may appear as a byte position until opened or restored.
 
-Restoration checks record counts and resolves bookmark byte positions before replacing the open session. The previous index can coexist with the new one during verification. See [security and local data](../SECURITY.md#data-lifecycle) for the sampling rules and privacy implications.
+Snapshots also include a name, save time, source sizes, record counts and sample hashes. Filenames and notes are optional. The snapshot excludes raw log bodies, file handles, queries and indexes.
+
+Relinking compares file sizes and a SHA-256 digest over three 16 KiB samples from the start, middle and end. Files up to 48 KiB are hashed in full. A separate digest covers up to 256 bytes at each bookmark. These checks identify likely matches and can miss changes outside the samples.
+
+Restoration checks record counts and resolves bookmark byte positions before replacing the open session. The previous index can coexist with the new one during verification. See [security and local data](../SECURITY.md#data-lifecycle) for retention and cleanup guidance.
 
 ### Query and profile libraries
 
 A single query export contains filter values and UTC boundaries. Import accepts up to 64 KiB. Source selection, parser mappings and clock settings are separate.
 
-Opening a library accesses IndexedDB. Only an explicit save or confirmed import stores settings. The libraries are independent of workspaces and temporary indexes.
+Opening a library accesses the separate `log-meridian-libraries` IndexedDB database. Only an explicit save or confirmed import stores settings. The libraries are independent of workspaces and temporary indexes.
 
 Version 1 library JSON contains `version`, `kind` (`queries` or `profiles`) and an `entries` array of name/value pairs. Each import is limited to 4 MiB. Unknown versions, invalid settings, duplicate names within a file and batches exceeding the combined limit are rejected. Profile entries retain their own version check. Regex and numeric predicates are checked at execution by the query worker.
 
 ### Index verification
 
-Reusable indexes live in IndexedDB. The default save reads each entire source to compute its fingerprint. The final storage transaction replaces the snapshot and indexes together. Full verification reads the original bytes in bounded chunks. Restoration recreates sampled fields and changing IIS column layouts from the linked files.
+Reusable indexes use separate keys in the workspace database. They retain row counts, checkpoint offsets, physical line positions, framing recovery counts, block boundaries, search membership filters and digests of content and parser settings. They omit raw records and file handles. Membership filters can indicate whether a byte sequence may occur.
 
-Fast verification checks modification time and up to 64 evenly spaced 64 KiB windows, including both ends. Files up to 4 MiB are sampled in full. The viewer also checks bookmark samples and reads saved IIS header locations to reconstruct column names. A changed modification time blocks fast reuse. Edits between samples can go undetected if the timestamp is preserved.
+Before reuse, the worker checks the format version, checksum, bounds and parser identity. Missing, incompatible, corrupt or bypassed indexes fall back to ordinary workspace checks. The default save computes a fingerprint from ordered SHA-256 chunk digests covering the entire source. The final storage transaction replaces the snapshot and indexes together. Full verification reads the original bytes in bounded chunks. Restoration recreates sampled fields and changing IIS column layouts from the linked files.
+
+Fast verification checks modification time and up to 64 evenly spaced 64 KiB windows, including both ends. Files up to 4 MiB are sampled in full. The viewer also checks bookmark samples and reads saved IIS header locations to reconstruct column names. The cache retains layout row positions and a digest for these checks without storing header text. Fast saves default to rebuilding unless reuse is explicitly selected. A changed modification time blocks fast reuse. Edits between samples can go undetected if the timestamp is preserved.
 
 ## Browser requirements
 

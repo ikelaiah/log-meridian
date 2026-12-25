@@ -1,40 +1,48 @@
 # Security and local data
 
-## Trust boundary
-
-Choose **Local only** in the header (the shield on narrow screens) or **Review data handling** in the sidebar. The panel explains whether the page loaded from a local file or a web host. It describes the viewer's design, without monitoring traffic or certifying the host. The hosted panel offers links to GitHub that open only when selected.
-
-For a local check, open Developer Tools → Network, reload the viewer and clear the request list. Use the fictional logs to run a search and trace. Check for unexpected requests. When evaluating the hosted demo, remember that [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [IndexedDB is shared by origin](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API). A different project path on the same host does not isolate browser saves.
-
-Open a trusted copy of **Log-Meridian.html** directly in a dedicated browser profile when handling sensitive logs. The packaged viewer contains its scripts, workers, styles, Temporal, JSBI, RE2JS, saxes and xmlchars. It needs no server, telemetry, external scripts or network calls. A hosted copy still requires a request to the host to load the page. The operator of that host controls the code your browser runs.
-
-Log contents and filenames are untrusted text. The viewer builds text nodes for evidence. Parser profiles describe formats and mappings. They cannot supply scripts. Search expressions use bundled RE2JS with length, capture and program limits. Cost still depends on record size and count. Use **Cancel** for long scans. The standalone content security policy blocks connections, external resources and form submissions. It permits bundled inline script and style and local Blob workers. Do not add HTML interpolation for imported values.
-
-XML is parsed one bounded record at a time. No external entity resolver is installed. The adapter rejects DTD and entity declarations and displays decoded text and CDATA through text nodes. The framing scanner is designed for log extraction and does not certify that a document is valid.
-
-## Data lifecycle
-
-- The viewer reads selected files locally. Closing a source removes its bookmarks. **Close all sources** releases worker state. Saved profiles and queries can survive closing sources within the tab. Forget them individually or reload the page to reset tab saves.
-- The optional **Query library** and **Profile library** store settings in a separate IndexedDB database. Filter values, time ranges, prefixes, names and mappings can disclose sensitive information. This data persists across reloads and is unencrypted. Scripts with access to the origin can read or modify it. Exports include all entries in the selected library. Check them before sharing.
-- Clear each library separately under **Workspace → Restore → Browser libraries**. Clearing browser workspaces, saved indexes or temporary sorting data leaves these libraries intact. Remove downloaded copies separately. If storage is blocked, use the browser's site data controls. Keep a backup before clearing incompatible data.
-- **Save in browser** explicitly writes a plain JSON snapshot to the `log-meridian-workspaces-v1` IndexedDB database. Scripts running on the same origin may access it. Prefer a dedicated origin. **Download JSON** works without IndexedDB. No workspace is loaded on startup. To delete browser copies, use **Workspace → Restore → Show browser saves**. Closing sources, reloading, and clearing temporary indexes leave these saves intact.
-- Snapshots contain a name, save time, parser settings and mappings, clock settings, source sizes, record counts, positions and sample hashes. Notes and log filenames are optional. Inspect all fields before sharing. Notes or profile values can contain copied log data or identifiers. No raw records, access handles, queries or indexes are included automatically.
-- Only import trusted snapshots. Relinking checks file size and SHA-256 of up to three 16 KiB samples (start, middle and end), plus a separate digest over up to 256 bytes per bookmark. Small files up to 48 KiB are hashed in full. This can reveal whether a known file matches. These checks help identify mistakes. They do not authenticate the workspace or guarantee that unsampled bytes are unchanged. Preserve originals independently.
-- **Save reusable indexes in this browser** stores extra data under separate keys in the same database. This includes row counts, checkpoint offsets, physical lines, framing recovery counts, block boundaries, membership filters for search, and digests of file contents and parser settings. It omits raw log bodies and handles. Membership filters can reveal whether particular byte sequences may occur. Treat this unencrypted cache as sensitive.
-- Before reuse, the worker checks the cache version, checksum, bounds and parser identity. By default it hashes the entire reselected file in chunks using SHA-256 and compares the resulting fingerprint. This protects against accidental changes. Scripts with access to the origin can replace both an index and its checksum. Keep the original logs and use a trusted browser profile. When caches are absent, incompatible, corrupt or explicitly bypassed, the ordinary workspace checks apply.
-- The optional fast mode for immutable files compares modification time, up to 64 distributed 64 KiB windows and reconstructed IIS layouts. Only the layout row positions and a digest are retained for these checks. A file can change outside those ranges while retaining its timestamp. This can invalidate search results, offsets and record counts. Reuse is unchecked on review for fast saves. Use the default full check for evidence that could change.
-- Choose **Workspace → Restore → Show browser saves** to clear indexes for one workspace or all of them. Deleting a browser save clears its indexes too. Temporary sort cleanup does not remove these indexes. Clearing saved indexes does not affect the open session or JSON downloads.
-- File order and the default interactive timeline need no persistent index. **Allow temporary disk index** permits a large ordered query to store timestamps and record positions in IndexedDB. These can be sensitive even without source names and raw text. Access follows the browser's origin rules. Prefer a dedicated origin when hosting.
-- Closing results or cancelling requests removal. After a crash, close other tabs using this app and choose **Search & analyze → Clear temporary indexes** from the same location and browser profile. Browser restrictions can block deletion. Browser site-data controls can remove other data on that origin too.
-- Investigation reports are unencrypted. Only the redaction preview goes into a report. Default fields include source numbers, parser formats, record positions, UTC times and correction information. Any title or summary you enter is included. Filenames, raw excerpts, notes and detailed clock evidence are opt-in. Included text can repeat data omitted from other fields. Inspect the entire export before sharing it.
-- Literal masks match exact, case-sensitive text. They can miss encoded, differently formatted or truncated values. They do not detect secrets automatically. Report text normalizes line breaks and replaces unsafe control and direction override characters. HTML exports use text nodes and a script-free content security policy. Markdown uses indented code blocks. Inspect the result in your target renderer.
-- Downloads and clipboard copies leave the application. Redacted JSON report export omits names, text, filters and example positions. Counts, times and numeric source identifiers can still disclose information. Inspect every report before sharing. Query exports include filter values. Profiles can contain sensitive names or prefixes. Close or reload does not erase files you downloaded.
-- The application cannot control extensions, operating system caches, swap, crash reporting, clipboard history, downloads, browser synchronization or external monitoring. Deletion does not guarantee secure erasure.
+**For sensitive logs, use a [verified offline copy](README.md#open-your-own-logs-offline) of Log Meridian in a dedicated browser profile.** The viewer processes selected files on your device. It sends no logs or analytics to a server.
 
 ## Report a problem
 
-Use a private maintainer contact or a private security advisory on the project's hosting service if enabled. Avoid public disclosure of sensitive details. Include the release version, browser, OS, impact and a minimal fictional reproduction. Never attach production logs, private reports, secrets or customer data. For a network issue, include only sanitized destination information and the action that triggered it.
+Report security issues privately to a maintainer or use a private security advisory on the project’s hosting service if available. Keep sensitive details out of public issues.
+
+Include the release version, browser, operating system, impact and the smallest example that reproduces the problem using fictional data. For unexpected network activity, include only the action that triggered it and a sanitized destination. Never attach production logs, customer data, private reports or secrets.
+
+## Trust boundary
+
+1. Compare the downloaded file’s SHA-256 with the trusted checksum for that release. Open **Log-Meridian.html** directly.
+2. Choose **Local only** (the shield on narrow screens) or **Review data handling**. Confirm it says **Local file**. This panel describes how the page loaded. It cannot verify the code or monitor traffic.
+3. To check network activity, open **Developer Tools → Network**, reload and clear the request list. Search and trace the fictional examples. Expect no new requests from the viewer. Investigate unexpected traffic before opening private files.
+
+A hosted viewer runs code supplied by its host. [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Use the demo with fictional data. If you host the viewer yourself, use a dedicated origin. [Browser storage is shared by origin](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API), so a different path on the same site does not isolate saved data.
+
+## Data lifecycle
+
+Work stays in the tab by default. **Log Meridian does not encrypt browser saves or exports.** Other scripts on the same origin can read or change saved data. Closing the tab leaves browser saves and downloads in place.
+
+| Data | What it can reveal | How to remove it |
+| --- | --- | --- |
+| Open logs and tab saves | Records, bookmarks, queries and parser settings | **Close all sources** clears the open logs and bookmarks. Forget tab saves individually or reload to clear them. |
+| Browser workspaces | Filenames and notes if included, settings, record positions and fingerprints that can identify a known file | **Workspace → Restore → Show browser saves → Delete** also removes that workspace’s indexes. |
+| Reusable indexes | File positions and clues about whether specific text may occur in a log | Under **Show browser saves**, choose **Clear indexes** for one workspace or **Clear all saved indexes**. This keeps the snapshots. |
+| Query and profile libraries | Filter values, time ranges, names, prefixes and field mappings | Open **Workspace → Restore → Browser libraries** and clear each library separately. Deleting a workspace leaves both libraries intact. |
+| Temporary time ordering | Timestamps and record positions when **Allow temporary disk index** is enabled | Close results or cancel to request removal. After an interruption, close other viewer tabs and use **Search & analyze → Clear temporary indexes** in the same browser profile and location. |
+
+Clearing temporary indexes leaves saved indexes intact. If cleanup fails, review the browser’s site data controls. Clearing an origin can also remove unrelated data. Remove downloads and clipboard history separately. Extensions, browser sync, system caches, swap, crash reports and external monitoring are outside the viewer’s control. Deletion cannot guarantee secure erasure.
+
+## Restore an investigation safely
+
+Only import trusted files. Keep the original logs unchanged and backed up independently. Workspace matching can miss changes between samples. It cannot authenticate a workspace.
+
+Keep full verification enabled when reusing indexes. Use **Fast checks** only for immutable files. Undetected edits can produce incorrect search results, record counts or offsets. Even a full check cannot protect against someone replacing both the saved index and its verification data.
+
+## Before sharing
+
+- **Reports** include your title and summary, source numbers, formats, positions, UTC times and corrections by default. Check optional filenames, notes, excerpts and clock details for repeated sensitive values.
+- **Masks** match exact, case-sensitive text. They do not detect secrets automatically. They can miss encoded, reformatted or truncated values. Review the preview and open the final HTML or Markdown in the intended reader before sharing.
+- **Analysis JSON** can reveal counts, times and source identifiers even with redaction enabled. Disabling redaction can expose filters, names and examples.
+- **Workspaces, queries and profiles** can contain identifiers or copied log text. Query exports include filter values. Library exports include every entry in the selected library. Inspect the entire file. Check copied text before pasting it elsewhere.
 
 ## Checks for contributors
 
-Run the offline browser tests before submitting changes. They fail on observed HTTP or HTTPS requests, page errors and console warnings or errors. They exercise report generation, workspace restore, cache validation and cleanup, profile and query validation, library import and cleanup, export redaction, cancellation and temporary index cleanup. These checks cover the tested interactions. They are not an independent security audit.
+Run `npm run test:viewer` before submitting changes. These tests cover specific workflows and cannot establish the security of every deployment. See the [implementation notes](docs/IMPLEMENTATION.md#offline-viewer-and-untrusted-input) for the safeguards and test coverage.
