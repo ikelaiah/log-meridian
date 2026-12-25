@@ -1,6 +1,6 @@
 # 🧭 Log Meridian
 
-[![Latest release including prereleases](https://img.shields.io/github/v/release/ikelaiah/log-meridian?include_prereleases&sort=semver)](https://github.com/ikelaiah/log-meridian/releases)
+[![Latest stable release](https://img.shields.io/github/v/release/ikelaiah/log-meridian?sort=semver)](https://github.com/ikelaiah/log-meridian/releases)
 [![MIT license](https://img.shields.io/badge/license-MIT-66ddd0)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 [![Works offline](https://img.shields.io/badge/works-offline-66ddd0)](#open-your-own-logs-offline)
@@ -9,7 +9,7 @@
 
 Log Meridian lets you search large log files in your browser, trace a transaction across systems and compare timestamps against the original records.
 
-**[Open Log Meridian](https://ikelaiah.github.io/log-meridian/)** · [Download for offline use](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.2) · [User guide](docs/USER-GUIDE.md)
+**[Open Log Meridian](https://ikelaiah.github.io/log-meridian/)** · [Download for offline use](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0) · [User guide](docs/USER-GUIDE.md)
 
 The online viewer and the offline download have the same features. Both run in your browser without installation. For sensitive logs, use a [verified offline copy](#open-your-own-logs-offline).
 
@@ -29,7 +29,7 @@ Checkout returned HTTP 502. The ledger timestamp puts the lock timeout *after* t
 
 For sensitive logs, use a verified offline copy in a dedicated browser profile. GitHub Pages serves the online viewer. Use fictional data there. Review [how Log Meridian handles local data](SECURITY.md) before opening private files.
 
-1. Download the standalone HTML or offline ZIP from the [release page](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0-rc.2). Compare its SHA-256 with the matching entry in `log-meridian-1.0.0-rc.2-SHA256SUMS.txt`. On Windows, use `Get-FileHash .\Log-Meridian.html` for the standalone file.
+1. Download the standalone HTML or offline ZIP from the [release page](https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0). Compare its SHA-256 with the matching entry in `log-meridian-1.0.0-SHA256SUMS.txt`. On Windows, use `Get-FileHash .\Log-Meridian.html` for the standalone file.
 2. Extract the ZIP if needed. Open [Log-Meridian.html](Log-Meridian.html) in Chrome or Edge. Check that **Local only** shows **Local file**.
 3. Drop UTF-8 logs onto the viewer or press **Ctrl+O**. The first import replaces the examples. You can open up to 32 files.
 
