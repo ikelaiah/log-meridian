@@ -69,7 +69,7 @@
 <g fill="currentColor"><circle cx="42" cy="17" r="4"/><circle cx="180" cy="17" r="4"/><circle cx="318" cy="17" r="4"/></g>
 <g text-anchor="middle" fill="currentColor"><text x="42" y="51">Checkout</text><text x="180" y="51">Gateway</text><text x="318" y="51">Ledger</text></g>
 </svg>
-<button id="example" class="go" hidden>Try investigation <span data-icon="forward"></span></button>
+<button id="example" class="go" hidden><span id="exampleLabel">Try investigation</span><span data-icon="forward"></span></button>
 </section>
 <div class="toolbar">
 <form id="search">
@@ -82,6 +82,7 @@
 <button id="prev" aria-label="Previous match" data-icon="up" disabled></button>
 <button id="next" aria-label="Next match" data-icon="down" disabled></button>
 <button id="stop" hidden>Cancel</button>
+<div id="searchHelp" role="status" hidden></div>
 </div>
 <div id="notice" hidden role="alert"></div>
 <div id="active">
@@ -90,7 +91,7 @@
 <span class="flex"></span><span id="linecount"></span>
 <button id="jump" data-icon="jump">Go to line</button>
 </div>
-<div class="labels"><span id="unit">Line</span><span>Source text</span></div>
+<div class="labels"><span id="unit">Line</span><span id="rowLabel">Source text</span></div>
 <div class="window">
 <div id="grid" tabindex="0" role="listbox" aria-label="Source lines"></div>
 <input type="range" aria-label="Scroll to line" id="rail" min="0" max="0" value="0">
@@ -334,6 +335,7 @@
 <h3 id="caseTitle">The missing payment</h3>
 <p>Checkout returned HTTP 502. Did the gateway reject the payment? Follow the transaction into the ledger and check the clocks before drawing a conclusion.</p>
 <div id="caseStatus" role="status"></div>
+<button id="retryCase" class="go" hidden>Retry investigation</button>
 <div id="caseBody" hidden>
 <details id="calibration"><summary>Inspect clock evidence</summary>
 <p>Checkout uses ISO UTC. The gateway records day-first CSV dates in UTC. The ledger uses Unix milliseconds. All five clock checks represent simultaneous events in this fictional system. Corrections reverse each median offset relative to checkout.</p>
@@ -343,7 +345,7 @@
 <div id="caseEvents" aria-label="Transaction events" role="group"></div>
 <div id="caseEvidence"><strong id="caseRecord"></strong><p id="caseLink"></p><pre id="caseRaw" tabindex="0"></pre></div>
 <div id="finding" hidden><h2>Finding</h2><p>The ledger reports a 5,000 ms lock wait and rollback. The adjusted sequence supports a timeout propagating through the gateway to checkout. These logs do not identify the lock holder or establish why the lock was unavailable.</p></div>
-<div class="profileBar"><small>Replaces the example logs and their bookmarks with these three samples.</small><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
+<div class="profileBar"><small>Uses the selected clock settings in Timeline. Keeps your bookmarks and notes.</small><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
 </div></dialog>
 <dialog id="guide"><h3>Keyboard shortcuts</h3><dl>
 <dt>R</dt><dd>Prepare an investigation report</dd><dt>Ctrl S</dt><dd>Save or restore a workspace</dd><dt>N</dt><dd>Annotate selected record</dd>

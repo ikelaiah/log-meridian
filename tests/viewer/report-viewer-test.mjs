@@ -29,7 +29,7 @@ const ready=()=>wait(()=>!document.querySelector('#downloadReport').disabled)
 const checks=page.locator('#reportChoices input')
 try{
   await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
-  await wait(()=>document.querySelector('#line9.selected'))
+  await wait(()=>document.querySelector('#line6.selected'))
   await click('clear')
   await click('openReport')
   assert.ok(await page.locator('#prepareReport').isDisabled())

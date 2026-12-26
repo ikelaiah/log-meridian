@@ -16,7 +16,7 @@ const finish=()=>wait(()=>document.querySelector('#coverage').textContent.starts
 const snap=async name=>{if(process.env.LM_SHOTS)await page.screenshot({path:resolve(process.env.LM_SHOTS,name+'.png')})}
 try{
   await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
-  await wait(()=>document.querySelector('#line9.selected'))
+  await wait(()=>document.querySelector('#line6.selected'))
   const id='T-414'
   const time='2026-01-02T03:04:05Z'
   const filler=(JSON.stringify({ts:time,requestId:'other'})+'\n').repeat(1200)

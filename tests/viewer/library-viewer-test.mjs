@@ -20,7 +20,7 @@ const open=async id=>{
 }
 const confirm=(yes=true)=>page.once('dialog',d=>yes?d.accept():d.dismiss())
 const count=()=>page.locator('#libraryItems .sessionItem').count()
-const ready=()=>wait(()=>document.querySelector('#line9.selected')&&!document.querySelector('#parser').disabled)
+const ready=()=>wait(()=>document.querySelector('#line6.selected')&&!document.querySelector('#parser').disabled)
 const name='Checkout <script>'
 const snap=async label=>{
   if(process.env.LM_SHOTS)await page.screenshot({path:resolve(process.env.LM_SHOTS,label+'.png')})

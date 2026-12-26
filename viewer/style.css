@@ -95,6 +95,7 @@ select{border-left:none;border-radius:0;padding:0 6px}
 #search .go{border-radius:0 5px 5px 0}
 .go:hover:not(:disabled){background:#005951}
 #hits{font-size:12px;color:var(--muted);margin-left:auto;padding-left:12px}
+#searchHelp{flex-basis:100%;font-size:13px;color:var(--muted);padding:4px}
 #active{height:48px;padding:0 18px;flex:none}
 #filename{font-size:15px;font-weight:630}
 .sample{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none;padding:16px 22px;background:var(--chosen);border-bottom:1px solid var(--edge)}
@@ -108,7 +109,7 @@ select{border-left:none;border-radius:0;padding:0 6px}
 @media(max-width:680px),(max-height:675px){
  .sample{padding:9px 10px;gap:5px}
  .sample h2{font-size:15px;letter-spacing:0}
- .sample p,.route,#example span{display:none}
+ .sample p,.route,#example [data-icon]{display:none}
  #example{padding:0 9px;font-size:12px;height:32px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -118,6 +119,8 @@ select{border-left:none;border-radius:0;padding:0 6px}
 #payment{width:min(850px,96vw);max-height:94dvh;overflow:auto}
 #payment h3{font-size:24px;letter-spacing:-.5px;margin:4px 0}
 #payment p{margin:6px 0 12px;font-size:13px}
+#payment:has(#adjusted[aria-pressed=true]) #caseHint{color:var(--accent);font-weight:600}
+#caseStatus{overflow-wrap:anywhere}
 #payment summary{color:var(--accent);cursor:pointer;font-weight:600}
 #calibration{margin-bottom:14px;padding:10px;background:var(--side)}
 #checks{font:12px/1.6 var(--mono);overflow-wrap:anywhere}
@@ -201,7 +204,10 @@ dialog p{color:var(--muted);line-height:1.5}
  #position{white-space:normal;font-size:11px}
  .tools button{padding:0 4px;font-size:12px}
  #inspector{height:25vh;min-height:90px}
- #grid{font-size:12px}
+ #grid{--line:48px;font-size:12px}
+ .row .text{display:flex;flex-direction:column;justify-content:center;line-height:19px;padding-left:9px}
+ .row .text>span{overflow:hidden;text-overflow:ellipsis}
+ .row .meta{color:var(--muted);font-size:11px}
  .ln{padding-right:4px;font-size:10px}
  .ln b{margin-left:0}
 }
