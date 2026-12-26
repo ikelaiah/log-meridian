@@ -17,9 +17,13 @@
 Select **Try investigation** above the search bar. With your own files open, the sample button is hidden. Open a separate copy of the app to keep your investigation intact.
 
 1. Compare the recorded times. The gateway appears to start before the request, and the ledger timeout appears after the HTTP 502.
-2. Choose **Inspect clock evidence**. Five shared events show that Gateway is 4.8 seconds slow and Ledger is 12.4 seconds fast relative to Checkout.
-3. Choose **Apply corrections** and select **Lock timeout**. The timeout now appears before the HTTP 502. Read the original record to confirm the five-second wait and rollback. Switch to **Recorded** to compare.
-4. Choose **Inspect in viewer** to jump to the selected record in the opening logs. Timeline uses the clock settings you chose. Your bookmarks and notes stay in place. Use **Timeline → Trace selected** to see how the gateway’s activity ID connects the timeout to checkout.
+2. Read the clock corrections above the events. Choose **Inspect clock evidence** to see the five shared events that show Gateway is 4.8 seconds slow and Ledger is 12.4 seconds fast relative to Checkout.
+3. Choose **Apply corrections** and select **Lock timeout**. The timeout now appears 160 ms before the HTTP 502. Read the original record to confirm the five-second wait and rollback. Switch to **Recorded** to compare.
+4. Choose **Inspect in viewer** to jump to the selected record and apply your chosen time basis to Timeline. Your bookmarks and notes stay in place. Use **Timeline → Trace selected** to see how the gateway’s activity ID connects the timeout to checkout.
+
+**Review investigation** remembers your selected event and time basis while the sample is open. Inspecting another event keeps any manual Timeline settings unless you explicitly choose a time basis again. **Reset investigation** returns to the checkout request and recorded times. Choose **Inspect in viewer** to apply the reset to Timeline.
+
+On narrow screens, collapse the sample banner with the up arrow. The book button beside the filename brings it back. The sliders button beside **Find** opens **Search & analyze**.
 
 ## Open a workspace
 

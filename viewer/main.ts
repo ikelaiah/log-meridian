@@ -10,7 +10,7 @@ import {grouped} from '../src/framing.js'
 import {edit,inspect,dismiss} from './profiles.js'
 
 import {openTimeline,closeTimeline,receiveTimes,resetTime,setSourceClock} from './timeline.js'
-import {showPayment} from './payment.js'
+import {showPayment,type Investigation} from './payment.js'
 import {sampleSources,type SampleSource} from '../src/payment.js'
 import {setupReports,receiveEvidence,closeReport} from './reports.js'
 import {openAnalysis,closeAnalysis} from './analysis.js'
@@ -25,7 +25,7 @@ const narrow=matchMedia('(max-width:900px)')
 const compact=matchMedia('(max-width:660px)')
 const grid=$('grid'),rail=input('rail'),query=input('query')
 let lineHeight=parseFloat(getComputedStyle(grid).lineHeight)
-let walkthrough=false
+let walkthrough:Investigation|undefined
 let worker:Worker|undefined, current:Source|undefined
 let serial=0, pageToken=0, searchKey=0, navToken=0
 let demo=false, paused=false, running=false, needle='',hits=0,ordinal=0,scopeSize=0
@@ -238,7 +238,7 @@ button('parser').onclick=()=>{
 function applyProfile(s:Source,old:Profile,p:Profile){
   if(!sources.includes(s))return
   // Changing the parser can change the row numbers used by the walkthrough.
-  walkthrough=false
+  walkthrough=undefined
   $('example').hidden=true
   resetTime(s)
   reset()
@@ -292,7 +292,9 @@ function clear(){
   pageToken++
   pending=-1
   sources.length=0
-  walkthrough=demo=paused=false
+  walkthrough=undefined
+  if(demo)input('corrections').checked=true
+  demo=paused=false
   input('files').value=''
   reset(true)
   notice()
@@ -303,7 +305,7 @@ function remove(s:Source){
   reset(true)
   post({op:'remove',id:s.id})
   sources.splice(sources.indexOf(s),1)
-  walkthrough=false
+  walkthrough=undefined
   activate(current===s?sources[0]:current)
 }
 function openFiles(files:File[],example?:SampleSource[]){
@@ -314,10 +316,13 @@ function openFiles(files:File[],example?:SampleSource[]){
   if(demo) clear()
   reset(true)
   notice()
-  walkthrough=demo=!!example
+  demo=!!example
   const added=files.map(file=>newSource(file,++serial))
   sources.push(...added)
   if(example){
+    input('corrections').checked=false
+    walkthrough={corrected:false,applyClocks:false}
+    $('sample').classList.remove('collapsed')
     for(const [i,s] of added.entries())setSourceClock(s,example[i].clock)
     // Bookmark the checkout failure and the ledger timeout after the five sync rows.
     for(const s of [added[0],added[2]]){
@@ -586,15 +591,31 @@ function showExample(){
   openFiles(example.map(s=>s.file),example)
 }
 button('demo').onclick=button('try').onclick=showExample
-button('example').onclick=()=>void showPayment((lesson,id,row)=>{
-  if(!walkthrough)return
-  reset(true)
-  for(const [i,s] of sources.entries())setSourceClock(s,lesson[i].clock)
-  input('corrections').checked=true
-  $('exampleLabel').textContent='Review investigation'
-  activate(sources[id],row)
-  grid.focus()
-})
+button('collapseSample').onclick=()=>{
+  $('sample').classList.add('collapsed')
+  button('expandSample').focus()
+}
+button('expandSample').onclick=()=>{
+  $('sample').classList.remove('collapsed')
+  button('example').focus()
+}
+button('example').onclick=()=>{
+  const state=walkthrough
+  if(!state)return
+  void showPayment(state,(lesson,id,row)=>{
+    if(state!==walkthrough)return
+    reset(true)
+    // Reviewing a record alone must not overwrite manual Timeline adjustments.
+    if(state.applyClocks){
+      for(const [i,s] of sources.entries())setSourceClock(s,lesson[i].clock)
+      input('corrections').checked=state.corrected
+      state.applyClocks=false
+    }
+    $('exampleLabel').textContent='Review investigation'
+    activate(sources[id],row)
+    grid.focus()
+  })
+}
 button('open').onclick=()=>input('files').click()
 input('files').onchange=()=>{
   openFiles(Array.from(input('files').files??[]))
