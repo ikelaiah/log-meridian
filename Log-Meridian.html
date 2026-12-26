@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
-<title>Log Meridian · v1.0.2</title>
+<title>Log Meridian · v1.0.3</title>
 <style>:root{
  --paper:#fff;--side:#f5f7fa;--ink:#1d2b3c;--muted:#53657a;--edge:#dce3ea;
  --accent:#006d67;--chosen:#dcf3ef;--hover:#e9eef4;--danger:#ac283c;--amber:#965500;--blue:#355a9d;
@@ -103,6 +103,8 @@ select{border-left:none;border-radius:0;padding:0 6px}
 .go:hover:not(:disabled){background:#005951}
 #hits{font-size:12px;color:var(--muted);margin-left:auto;padding-left:12px}
 #searchHelp{flex-basis:100%;font-size:13px;color:var(--muted);padding:4px}
+#searchFilters{color:var(--accent);text-decoration:underline;padding:0 4px}
+#advanced .compactLabel{display:none}
 #active{height:48px;padding:0 18px;flex:none}
 #filename{font-size:15px;font-weight:630}
 .sample{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none;padding:16px 22px;background:var(--chosen);border-bottom:1px solid var(--edge)}
@@ -111,7 +113,7 @@ select{border-left:none;border-radius:0;padding:0 6px}
 .sample p{font-size:14px;line-height:1.4;color:var(--ink);margin:4px 0 0}
 .route{width:clamp(248px,24vw,380px);height:auto;color:var(--accent);font-size:15px;font-weight:600}
 #example{height:38px}
-#collapseSample,#expandSample,#advanced svg{display:none}
+#collapseSample,#expandSample{display:none}
 @media(max-width:1140px){.route{display:none}}
 @media(max-width:900px){.identity{width:auto;border:0;gap:6px;padding:0 0 0 10px;margin:0}}
 @media(max-width:680px),(max-height:675px){
@@ -128,6 +130,7 @@ select{border-left:none;border-radius:0;padding:0 6px}
 #payment h3{font-size:24px;letter-spacing:-.5px;margin:4px 0}
 #payment p{margin:6px 0 12px;font-size:13px;line-height:1.5}
 #payment #clockSummary,#payment #caseAction{color:var(--muted)}
+#payment #caseBasis{font-size:12px;margin:4px 0}
 #clockOffsets{display:inline-block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 #clockMode{display:flex;gap:4px}
 #payment #caseHint{font-size:14px}
@@ -145,7 +148,8 @@ select{border-left:none;border-radius:0;padding:0 6px}
 #caseEvidence{padding:12px;background:var(--side);border:1px solid var(--edge);margin:12px 0}
 #caseRaw{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);margin:0}
 @media(max-width:680px){
- #payment{padding:12px}
+ #payment{padding:12px;scroll-padding-bottom:64px}
+ #caseFooter{position:sticky;bottom:-12px;background:var(--paper);border-top:1px solid var(--edge);padding:8px 0}
  #clockOffsets{display:block}
  #payment:has(#adjusted[aria-pressed=true]) #caseHint{font-size:16px}
  #payment #resetCase,#payment #loadCase{font-size:12px;padding-inline:7px}
@@ -184,6 +188,10 @@ select{border-left:none;border-radius:0;padding:0 6px}
 mark{background:#ffe3a1;color:#33290f}
 #rail{writing-mode:vertical-lr;direction:ltr;width:14px;margin:2px 4px;accent-color:var(--muted);cursor:pointer}
 #inspector{height:clamp(130px,18vh,240px);border-top:1px solid var(--edge);overflow:hidden;display:flex;flex-direction:column;background:var(--side)}
+#recordTime{display:flex;flex-wrap:wrap;column-gap:18px;font:12px/1.45 var(--mono);color:var(--accent);padding:4px 16px;overflow-wrap:anywhere}
+#recordTime time+time{color:var(--muted)}
+#inspector:has(#recordTime:not([hidden])){min-height:148px}
+#recordTime:not([hidden])~#detail{padding-top:2px}
 .tools{padding:6px 16px;border-bottom:1px solid var(--edge)}
 #detail{padding-top:12px;font-size:14px}
 #position,#linecount,.ln,footer{font-variant-numeric:tabular-nums}
@@ -225,10 +233,10 @@ dialog p{color:var(--muted);line-height:1.5}
  .sample h2{font-size:14px}
  #example{margin-left:auto;padding-inline:7px}
  #collapseSample,.sample.collapsed:has(#example:not([hidden]))~#active #expandSample{display:inline-flex;color:var(--accent);padding:0;width:34px;flex:none}
- #search{min-width:0;flex:1 1 calc(100% - 40px)}
- #search .go{padding-inline:12px}
- #advanced{width:36px;height:35px;margin-left:4px}
- #advanced svg{display:block}
+ #search{min-width:0;flex:1 1 calc(100% - 68px)}
+ #search .go{padding-inline:9px}
+ #advanced{width:64px;height:35px;margin-left:4px}
+ #advanced .compactLabel{display:inline}
  #advanced span,#hits:empty,#prev:disabled,#next:disabled{display:none}
  #active{height:40px;gap:4px}
  #active button{padding-inline:6px}
@@ -237,6 +245,7 @@ dialog p{color:var(--muted);line-height:1.5}
  #position{white-space:normal;font-size:11px}
  .tools button{padding:0 4px;font-size:12px}
  #inspector{height:25vh;min-height:90px}
+ #recordTime{padding-inline:8px;font-size:11px}
  #grid{--line:48px;font-size:12px}
  .row .text{display:flex;flex-direction:column;justify-content:center;line-height:19px;padding-left:9px}
  .row .text>span{overflow:hidden;text-overflow:ellipsis}
@@ -381,6 +390,7 @@ dialog p{color:var(--muted);line-height:1.5}
 #analysis summary:focus-visible{outline:2px solid var(--accent)}
 #analysis details{margin:8px 0 12px;border-block:1px solid var(--edge);padding-bottom:2px}
 #analysis details[open]{padding-bottom:10px}
+#queryTools .profileBar{margin-bottom:8px}
 #interval label{display:grid;gap:4px;min-width:0}
 #querySource,#savedQuery{width:210px}
 #rules>div{display:grid;grid-template-columns:28% 17% 1fr 34px;gap:6px;margin:9px 0}
@@ -410,11 +420,6 @@ dialog p{color:var(--muted);line-height:1.5}
  #rules>div input:last-of-type{grid-row:2;grid-column:1/-1}
  #analysis .profileBar{gap:4px}
  #analysis button{font-size:12px;padding:0 6px}
- #analysis>.profileBar{display:grid;grid-template-columns:1fr 1fr auto}
- #analysis>.profileBar .flex{display:none}
- #analysis>.profileBar [data-close]{grid-row:1;grid-column:3}
- #analysis h3,#analysis #savedQuery{grid-column:1/3;width:100%}
- #downloadFilters{grid-column:2/-1}
  #output>.profileBar{position:static}
  #analysis #queryName{max-width:55%}
 }
@@ -886,10 +891,10 @@ MIT License, as follows:
 <p>Scripts, styles and workers are bundled. The page’s Content Security Policy blocks script connections and form submissions.</p>
 <p>Use fictional data. Open Developer Tools → Network, reload, then clear the list. Search and trace the examples. Expect no new requests from the viewer.</p>
 <p>Before opening a downloaded release, compare the SHA-256 of <code>Log-Meridian.html</code> with the trusted checksum for that version. Use a dedicated browser profile.</p>
-<p id="reviewLinks" hidden>Open on GitHub · <a href="https://github.com/ikelaiah/log-meridian/blob/v1.0.2/SECURITY.md" target="_blank" rel="noreferrer">Security notes</a> · <a href="https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.2" target="_blank" rel="noreferrer">Release and checksums</a></p>
+<p id="reviewLinks" hidden>Open on GitHub · <a href="https://github.com/ikelaiah/log-meridian/blob/v1.0.3/SECURITY.md" target="_blank" rel="noreferrer">Security notes</a> · <a href="https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.3" target="_blank" rel="noreferrer">Release and checksums</a></p>
 </details>
 <details><summary>Remove saved data</summary>
-<p>Closing the tab leaves browser saves intact. Use <strong>Workspace → Restore</strong> to remove saved workspaces, reusable indexes and libraries. Use <strong>Search &amp; analyze → Clear temporary indexes</strong> after an interrupted sort. Remove downloaded files separately.</p>
+<p>Closing the tab leaves browser saves intact. Use <strong>Workspace → Restore</strong> to remove saved workspaces, reusable indexes and libraries. Use <strong>Search &amp; analyze → Manage queries &amp; indexes → Clear temporary indexes</strong> after an interrupted sort. Remove downloaded files separately.</p>
 </details>
 </section>
 <div id="workspace">
@@ -929,12 +934,12 @@ MIT License, as follows:
 <select id="scope" aria-label="Search scope"><option>All sources</option><option>This source</option></select>
 <button class="go" type="submit">Find</button>
 </form>
-<button id="advanced" title="Advanced search and analysis (Ctrl+Shift+F)" aria-label="Search &amp; analyze" data-icon="filter"><span>Search &amp; analyze</span></button>
+<button id="advanced" title="Advanced search and analysis (Ctrl+Shift+F)" aria-label="Search &amp; analyze"><span>Search &amp; analyze</span><span class="compactLabel">Analyze</span></button>
 <span id="hits" role="status"></span>
 <button id="prev" aria-label="Previous match" data-icon="up" disabled></button>
 <button id="next" aria-label="Next match" data-icon="down" disabled></button>
 <button id="stop" hidden>Cancel</button>
-<div id="searchHelp" role="status" hidden></div>
+<div id="searchHelp" hidden><span id="searchAdvice" role="status"></span> <button id="searchFilters">Search &amp; analyze</button></div>
 </div>
 <div id="notice" hidden role="alert"></div>
 <div id="active">
@@ -954,6 +959,7 @@ MIT License, as follows:
 <div class="tools"><button id="rawTab" aria-pressed="true">Raw</button><button id="fieldTab" aria-pressed="false">Fields</button><span id="position"></span><span class="flex"></span>
 <button id="annotate" data-icon="note" aria-label="Add note"><span>Note</span></button>
 <button id="bookmark" data-icon="mark">Bookmark</button><button id="copy" data-icon="copy">Copy</button></div>
+<div id="recordTime" role="group" aria-label="Timeline timestamps" hidden></div>
 <div id="warning" role="status" hidden></div>
 <pre id="detail" tabindex="0" aria-label="Selected source text"></pre>
 <div id="values" tabindex="0" aria-label="Parsed fields" hidden></div>
@@ -1078,9 +1084,6 @@ MIT License, as follows:
 <div class="profileBar"><span id="sourceName"></span><span class="flex"></span><button data-close>Cancel</button><button class="go" id="apply">Apply to source</button></div></dialog>
 <dialog id="analysis" aria-labelledby="analysisTitle">
 <div class="profileBar"><h3 id="analysisTitle">Search &amp; analyze</h3><span class="flex"></span>
-<select id="savedQuery" aria-label="Saved queries"></select><button id="forgetQuery">Forget</button>
-<button id="loadFilters">Import query</button><input hidden type="file" id="queryFile" accept=".json">
-<button id="downloadFilters" title="Includes field names and filter values">Export query</button>
 <button data-close data-icon="x" aria-label="Close analysis"></button></div>
 <div id="analysisBody">
 <form id="filters">
@@ -1088,14 +1091,13 @@ MIT License, as follows:
 <select id="querySource" aria-label="Query source"></select>
 <select id="mode" aria-label="Combine filters"><option>Match all filters</option><option>Match any filter</option></select>
 <label><input id="foldCase" type="checkbox"> Ignore case</label>
-<span class="flex"></span><button type="button" id="addRule">+ Filter</button>
+<span class="flex"></span><button type="button" id="useLiteral" hidden>Use search text</button><button type="button" id="addRule">+ Filter</button>
 </div>
 <div id="rules"></div><datalist id="fieldNames"></datalist>
-<small>Blank field searches the original record. Use @Severity or @Duration for mapped roles, or enter a field name. Regex uses RE2 syntax without slashes. Exported queries include filter values.</small>
+<small>Leave the field blank to search the original record. Use a field name or a mapped role such as @Severity. Regex uses RE2 syntax without slashes.</small>
 <div id="orderControls" class="profileBar">
 <label>Result order <select id="order"><option value="file">File order</option><option value="utc">UTC across files</option></select></label>
 <label hidden id="diskLabel"><input type="checkbox" id="disk"> Allow temporary disk index</label>
-<span class="flex"></span><button type="button" id="clearScratch">Clear temporary indexes</button>
 </div>
 <small id="orderHint"></small>
 <details id="interval"><summary>Time range &amp; before / after comparison</summary>
@@ -1106,9 +1108,18 @@ MIT License, as follows:
 </div><small>Uses Timeline date and zone settings without clock shifts. Unplaced events stay outside time ranges and comparisons.</small></details>
 <div class="profileBar">
 <button class="go" id="runQuery">Run analysis</button><button type="button" id="cancelQuery" hidden>Cancel</button>
-<button id="resetQuery" type="button">Reset</button><span class="flex"></span>
-<input id="queryName" maxlength="60" aria-label="Query name" placeholder="Query name"><button type="button" id="saveQuery">Save in tab</button><button type="button" id="queryLibrary">Query library</button>
+<button id="resetQuery" type="button">Reset</button>
 </div></form>
+<details id="queryTools"><summary id="queryToolsToggle">Manage queries &amp; indexes</summary>
+<div class="profileBar">
+<select id="savedQuery" aria-label="Saved queries"></select><button id="forgetQuery">Forget</button>
+<input id="queryName" maxlength="60" aria-label="Query name" placeholder="Query name"><button id="saveQuery">Save in tab</button><button id="queryLibrary">Query library</button>
+</div>
+<div class="profileBar">
+<button id="loadFilters">Import query</button><input hidden type="file" id="queryFile" accept=".json">
+<button id="downloadFilters" title="Includes field names and filter values">Export query</button>
+<button id="clearScratch">Clear temporary indexes</button>
+</div><small>Exported queries include field names and filter values.</small></details>
 <p id="storageStatus" role="status"></p>
 <p id="analysisStatus" role="status"></p><progress id="queryProgress" aria-label="Query progress" hidden></progress>
 <div id="firstHit"></div>
@@ -1192,6 +1203,7 @@ MIT License, as follows:
 <div id="caseBody" hidden>
 <p id="clockSummary">Clock corrections relative to checkout <span id="clockOffsets"></span></p>
 <div class="profileBar"><h2>Event order · UTC</h2><span class="flex"></span><div id="clockMode" role="group" aria-label="Event time basis"><button id="observed" aria-pressed="true">Recorded</button><button id="adjusted" aria-pressed="false">Apply corrections</button></div></div>
+<p id="caseBasis"></p>
 <p id="caseHint" role="status"></p>
 <div id="finding" hidden><p>The ledger reports a 5,000 ms lock wait and rollback. The adjusted sequence supports a timeout propagating through the gateway to checkout. These logs do not identify the lock holder or establish why the lock was unavailable.</p></div>
 <details id="calibration"><summary>Inspect clock evidence</summary>
@@ -1200,14 +1212,14 @@ MIT License, as follows:
 <div id="caseEvents" aria-label="Transaction events" role="group"></div>
 <div id="caseEvidence"><strong id="caseRecord"></strong><p id="caseLink"></p><pre id="caseRaw" tabindex="0"></pre></div>
 <p id="caseAction"></p>
-<div class="profileBar"><button id="resetCase">Reset investigation</button><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
+<div class="profileBar" id="caseFooter"><button id="resetCase">Reset investigation</button><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
 </div></dialog>
 <dialog id="guide"><h3>Keyboard shortcuts</h3><dl>
 <dt>R</dt><dd>Prepare an investigation report</dd><dt>Ctrl S</dt><dd>Save or restore a workspace</dd><dt>N</dt><dd>Annotate selected record</dd>
 <dt>Ctrl O</dt><dd>Open local files</dd><dt>Ctrl F</dt><dd>Find exact text</dd><dt>Ctrl Shift F</dt><dd>Search &amp; analyze</dd><dt>Ctrl G</dt><dd>Go to line</dd><dt>F3 / Shift F3</dt><dd>Next / previous match</dd>
 <dt>↑ ↓ / PgUp PgDn</dt><dd>Move through lines</dd><dt>Home / End</dt><dd>First / last indexed line</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Esc</dt><dd>Cancel search</dd></dl>
 <p>Search is case sensitive. Use Parser for grouping and overrides, then Fields to inspect a record. Times appear exactly as recorded. Use Workspace to keep bookmarks and notes. Reselect the original logs to restore.</p>
-<p>Log Meridian · v1.0.2 · Local processing</p>
+<p>Log Meridian · v1.0.3 · Local processing</p>
 <button data-close class="go">Done</button></dialog>
 <script>"use strict";
 (() => {
@@ -4993,7 +5005,6 @@ MIT License, as follows:
     return (n2 / 1024 ** i2).toFixed(i2 ? 1 : 0) + " " + ["B", "KiB", "MiB", "GiB"][i2];
   }
   var paths = {
-    filter: "M3 6h4m4 0h10M3 18h10m4 0h4M9 4v4m6 8v4M3 12h13m4 0h1m-3-2v4",
     forward: "M4 12h16m-7-7 7 7-7 7",
     report: "M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6M9 16h6",
     workspace: "M3 4h7l2 2h9v14H3z M7 11h10M7 15h6",
@@ -9109,6 +9120,15 @@ MIT License, as follows:
     const names = mapped.length ? mapped : a2.fields.filter((f2) => f2.role === "Timestamp" && f2.score >= 50 && !Object.hasOwn(mappings, f2.name)).map((f2) => f2.name);
     return names.length === 1 ? names[0] : "";
   }
+  function recordClock(parsed, c2, a2) {
+    if (c2.field || a2.profile.format !== "mixed") return c2;
+    const mappings = a2.profile.mappings;
+    if (Object.values(mappings).includes("Timestamp")) return c2;
+    const names = parsed.fields.filter((f2) => f2.type !== "null" && !Object.hasOwn(mappings, f2.name) && alias(f2.name) === "Timestamp");
+    const combined = names.find((f2) => f2.name === "timestamp");
+    const field2 = names.length === 1 ? names[0].name : parsed.fields[0]?.value === "iis" && combined ? "timestamp" : "";
+    return field2 ? { ...c2, field: field2 } : c2;
+  }
   var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
   function webDate(value) {
     const access2 = /^(\d{1,2})\/([A-Za-z]{3})\/(\d{4}):(\d\d:\d\d:\d\d) ([+-]\d{4})$/.exec(value);
@@ -9711,11 +9731,14 @@ MIT License, as follows:
     $("traceSources").append(note);
   }
   var field = (key) => key.field + (key.manual ? " (mapped)" : " (alias)");
+  function linkLabel(link) {
+    return link.kind === "Selected" ? "Trace start" : link.kind;
+  }
   function evidence(e2, name3) {
     const link = links.get(address(e2));
     if (!link) return "";
     const { kind: kind2, reason, parent, from, to: to2 } = link;
-    if (!parent || kind2 === "Selected") return kind2 + " \xB7 " + reason;
+    if (!parent || kind2 === "Selected") return linkLabel(link) + " \xB7 " + reason;
     const value = from && to2 ? " \xB7 " + from.role + " = " + from.value + " \xB7 " + field(from) + " \u2192 " + field(to2) : "";
     return kind2 + " \xB7 " + reason + value + " \xB7 from " + name3(parent.id) + " row " + fmt(parent.row + 1);
   }
@@ -11299,7 +11322,7 @@ MIT License, as follows:
 
   // viewer/payment.ts
   var dialog6 = $("payment");
-  async function showPayment(state, load) {
+  async function showPayment(state, timelineShifts, load) {
     if (!dialog6.open) dialog6.showModal();
     const retry = button("retryCase");
     retry.hidden = true;
@@ -11312,25 +11335,29 @@ MIT License, as follows:
         state.selected = address(e2);
         for (const b2 of $("caseEvents").querySelectorAll("button")) b2.ariaPressed = String(b2.dataset.row === address(e2));
         const link = links2.get(address(e2));
-        $("caseRecord").textContent = sources3[e2.id].file.name + " \xB7 Row " + (e2.row + 1) + " \xB7 " + link.kind;
+        $("caseRecord").textContent = sources3[e2.id].file.name + " \xB7 Row " + (e2.row + 1) + " \xB7 " + linkLabel(link);
         $("caseLink").textContent = link.parent ? sources3[link.parent.id].name + " row " + (link.parent.row + 1) + " \xB7 " + link.from.field + " \u2192 " + link.to.field + " = " + link.to.value + (link.to.manual ? " \xB7 Mapped to " + link.to.role : "") : "Start with the transaction ID on the checkout request. Select another row to inspect its link.";
         $("caseRaw").textContent = e2.preview;
       }, draw2 = function() {
         const adjust = state.corrected;
         button("observed").ariaPressed = String(!adjust);
         button("adjusted").ariaPressed = String(adjust);
+        $("caseBasis").textContent = "Walkthrough \xB7 " + (adjust ? "corrected" : "recorded") + " / Timeline \xB7 " + basis;
         $("caseHint").textContent = adjust ? "The ledger timeout occurred 160 ms before HTTP 502." : "Recorded times put the gateway before checkout and the lock timeout after HTTP 502.";
         $("caseAction").textContent = (state.applyClocks ? adjust ? "Inspecting applies the sample corrections to Timeline." : "Inspecting restores recorded times in Timeline." : "Inspecting keeps the current Timeline settings.") + " Original records, bookmarks and notes stay unchanged.";
         $("caseEvents").replaceChildren();
         for (const e2 of [...trace].sort((a2, b2) => stamp(a2) - stamp(b2))) {
           const b2 = document.createElement("button");
           b2.dataset.row = address(e2);
-          for (const text2 of [new Date(stamp(e2)).toISOString().slice(5, -1).replace("T", " "), sources3[e2.id].name, e2.title, links2.get(address(e2)).kind]) {
+          for (const text2 of [new Date(stamp(e2)).toISOString().slice(5, -1).replace("T", " "), sources3[e2.id].name, e2.title, linkLabel(links2.get(address(e2)))]) {
             const cell = document.createElement("span");
             cell.textContent = text2;
             b2.append(cell);
           }
-          b2.onclick = () => inspect3(e2);
+          b2.onclick = () => {
+            inspect3(e2);
+            if (matchMedia("(max-width:680px)").matches) $("caseEvidence").scrollIntoView({ block: "nearest" });
+          };
           $("caseEvents").append(b2);
         }
         inspect3(selected);
@@ -11347,6 +11374,7 @@ MIT License, as follows:
       let selected = trace.find((e2) => address(e2) === state.selected) ?? trace[0];
       const correction = (i2) => (shifts[i2] > 0 ? "+" : "") + (shifts[i2] / 1e3).toFixed(3) + " s";
       const stamp = (e2) => Number(e2.ns / 1000000n) + (state.corrected ? shifts[e2.id] : 0);
+      const basis = timelineShifts.every((n2) => !n2) ? "recorded times" : timelineShifts.every((n2, i2) => n2 === shifts[i2]) ? "sample corrections" : "custom offsets";
       $("clockOffsets").textContent = "Gateway " + correction(1) + " \xB7 Ledger " + correction(2);
       const checks = $("checks");
       checks.replaceChildren();
@@ -11381,7 +11409,7 @@ MIT License, as follows:
       if (!dialog6.open) return;
       $("caseStatus").textContent = "Could not read the sample. Retry or close this window to inspect the logs directly. " + String(error);
       retry.hidden = false;
-      retry.onclick = () => void showPayment(state, load);
+      retry.onclick = () => void showPayment(state, timelineShifts, load);
       retry.focus();
     }
   }
@@ -11957,6 +11985,19 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     invalidate();
     addRule().focus();
   };
+  function useLiteral() {
+    const value = input("query").value;
+    if (value.length > 1024) return status3("Shorten the search text to 1,024 characters before using it as a filter.");
+    const query2 = form2();
+    if (!query2.rules.some((r2) => !r2.field && r2.op === "contains" && r2.value === value)) {
+      if (query2.rules.length >= 8) return status3("Remove a filter before adding the search text. Limit 8.");
+      query2.rules.push({ field: "", op: "contains", value });
+      fill(query2);
+    }
+    button("useLiteral").hidden = true;
+    status3("Search text added. Review the filters and source before running.");
+  }
+  button("useLiteral").onclick = useLiteral;
   button("resetQuery").onclick = () => {
     input("queryName").value = "";
     savedList();
@@ -12117,8 +12158,12 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     $("fieldNames").replaceChildren(...[...roles.filter((r2) => r2 !== "Ignore").map((r2) => "@" + r2), ...fields2].map((f2) => new Option(f2, f2)));
     if (!$("rules").childElementCount) fill(empty2());
     savedList(library2.value);
+    $("queryTools").open = false;
+    button("useLiteral").hidden = ordered2 || !input("query").value;
     status3("Run with no filters to analyze all records. Closing cancels work and releases results.");
+    if (!ordered2 && !$("searchHelp").hidden && !form2().rules.length && !input("queryName").value) useLiteral();
     dialog8.showModal();
+    $("analysisBody").scrollTop = 0;
   }
 
   // viewer/main.ts
@@ -12501,6 +12546,26 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     s2.selected = Math.max(s2.top, Math.min(s2.selected, s2.top + visible() - 1));
     render3();
   }
+  function showRecordTime(s2, line) {
+    const label2 = $("recordTime");
+    label2.hidden = true;
+    label2.replaceChildren();
+    if (!s2?.analysis || !line?.parsed || line.warning) return;
+    const clock2 = sourceClock(s2);
+    if (!walkthrough && !clock2.shift) return;
+    const settings2 = { ...clock2, field: clock2.field || candidate(s2.analysis) };
+    const time = interpret(line.parsed, recordClock(line.parsed, settings2, s2.analysis));
+    if (!time.utc) return;
+    const addTime = (basis, utc2) => {
+      const stamp = document.createElement("time");
+      stamp.dateTime = utc2;
+      stamp.textContent = basis + " UTC " + utc2;
+      label2.append(stamp);
+    };
+    if (input("corrections").checked && time.adjusted) addTime("Corrected", time.adjusted);
+    addTime("Recorded", time.utc);
+    label2.hidden = false;
+  }
   function render3() {
     const s2 = current;
     const n2 = visible();
@@ -12565,6 +12630,7 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     const range = selected?.physical !== void 0 ? "Lines " + fmt(selected.physical + 1) + "\u2013" + fmt(selected.last + 1) : "Line " + fmt((selected?.number ?? 0) + 1);
     $("position").textContent = selected ? range + "  \xB7  Byte " + fmt(selected.offset) + (selected.clipped ? " \xB7 16 KiB preview" : "") : "";
     inspect(selected, s2?.analysis);
+    showRecordTime(s2, selected);
     button("bookmark").setAttribute("aria-pressed", String(!!s2?.marks.has(s2.selected)));
     button("annotate").disabled = button("bookmark").disabled = button("copy").disabled = !selected;
     const noted = s2 && selected && s2.marks.has(s2.selected) && markedOffsets(s2, s2.selected).some((key) => s2.notes.has(key));
@@ -12678,7 +12744,7 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
   function hitStatus(bytes = 0) {
     const help = $("searchHelp");
     help.hidden = !needle || running || !!hits;
-    help.textContent = help.hidden ? "" : $("scope").selectedIndex && sources2.length > 1 ? "Check capitalization or switch to All sources." : "Check capitalization or use Search & analyze for more options.";
+    $("searchAdvice").textContent = $("scope").selectedIndex && sources2.length > 1 ? "Check capitalization or switch to All sources." : "Check capitalization or try a filter.";
     $("hits").textContent = needle ? (hits ? fmt(ordinal || 1) + " / " + fmt(hits) : running ? "Searching" : "No matches") + (running ? " \xB7 " + Math.floor(100 * bytes / Math.max(scopeSize, 1)) + "%" : "") : "";
     button("prev").disabled = button("next").disabled = !hits;
     button("stop").hidden = !running;
@@ -12753,9 +12819,12 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
   button("example").onclick = () => {
     const state = walkthrough;
     if (!state) return;
-    void showPayment(state, (lesson, id, row) => {
+    const shifts = sources2.map((s2) => input("corrections").checked ? sourceClock(s2).shift : 0);
+    void showPayment(state, shifts, (lesson, id, row) => {
       if (state !== walkthrough) return;
-      reset2(true);
+      if (running || $("scope").selectedIndex && current !== sources2[id]) reset2();
+      navToken++;
+      reveal = void 0;
       if (state.applyClocks) {
         for (const [i2, s2] of sources2.entries()) setSourceClock(s2, lesson[i2].clock);
         input("corrections").checked = state.corrected;
@@ -12788,6 +12857,7 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     }, ordered2);
   }
   button("advanced").onclick = () => analyzeAll();
+  button("searchFilters").onclick = () => analyzeAll();
   button("allTimes").onclick = () => {
     closeTimeline();
     analyzeAll(true);
@@ -12796,6 +12866,7 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     activate2(s2, row);
     grid.focus();
   });
+  $("chronology").addEventListener("close", () => showRecordTime(current, page.find((line) => line.number === current?.selected)));
   button("sidebar").onclick = () => $("workspace").classList.toggle("hide");
   narrow.onchange = () => $("workspace").classList.toggle("hide", narrow.matches);
   button("theme").onclick = () => {

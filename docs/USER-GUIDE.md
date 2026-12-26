@@ -23,7 +23,11 @@ Select **Try investigation** above the search bar. With your own files open, the
 
 **Review investigation** remembers your selected event and time basis while the sample is open. Inspecting another event keeps any manual Timeline settings unless you explicitly choose a time basis again. **Reset investigation** returns to the checkout request and recorded times. Choose **Inspect in viewer** to apply the reset to Timeline.
 
-On narrow screens, collapse the sample banner with the up arrow. The book button beside the filename brings it back. The sliders button beside **Find** opens **Search & analyze**.
+**Trace start** identifies the original request even when you select another event. The walkthrough shows its time basis alongside Timeline’s current settings. The inspector shows recorded UTC and, when a shift is active, corrected UTC above the original record.
+
+**Inspect in viewer** keeps the search text and completed results. If you change files during a **This source** search, or interrupt a running search, press **Find** to refresh the results.
+
+On narrow screens, collapse the sample banner with the up arrow. The book button beside the filename brings it back. **Analyze** beside **Find** opens **Search & analyze**.
 
 ## Open a workspace
 
@@ -85,6 +89,8 @@ Use **Find** for exact, case-sensitive text, including text beyond a long line�
 
 After indexing, press **Ctrl+Shift+F** for **Search & analyze**. Choose one file or all sources. Leave filters blank for an overview or combine up to eight with **Match all** or **Match any**.
 
+When a literal search finds no matches, choose **Search & analyze** to reuse the search scope and start a **contains** filter. If you already have filters, choose **Use search text** to add the text without replacing them. Filter values are limited to 1,024 characters. Review the filters before running the analysis.
+
 | Goal | Field | Operator | Value |
 | --- | --- | --- | --- |
 | Find a transaction in raw records | Leave blank | contains | `TX-88492` |
@@ -101,7 +107,7 @@ Each result counts one record. Select it to open the original, or enter a result
 
 **Missing results?** Structured search skips recognized headers, XML wrappers, damaged records and records over 16 KiB. Check warnings and try **Find** on the original text.
 
-Use **Save in tab** for up to 50 queries until reload. **Export query** and **Import query** transfer one filter set and its UTC range. Check for sensitive values before sharing. Check the source, parser and clock settings before running an imported query.
+Open **Manage queries & indexes** below **Run analysis**. Use **Save in tab** for up to 50 queries until reload. **Export query** and **Import query** transfer one filter set and its UTC range. Check for sensitive values before sharing. Check the source, parser and clock settings before running an imported query.
 
 ## Order entire files by time
 
@@ -109,7 +115,7 @@ Use **Save in tab** for up to 50 queries until reload. **Export query** and **Im
 2. For more than 262,144 matches, enable **Allow temporary disk index** before running. This stores timestamps and record positions locally. If space or permission is unavailable, check for a file-order warning.
 3. Run the analysis. Results use original UTC times without clock adjustments. Unresolved events appear last unless you set a UTC range, which excludes them.
 
-The viewer requests cleanup when you close results, change filters or cancel. After an unexpected shutdown, reopen the same viewer in the same browser profile and choose **Search & analyze → Clear temporary indexes**. Close other viewer tabs if removal is blocked. If needed, use the browser’s site storage controls.
+The viewer requests cleanup when you close results, change filters or cancel. After an unexpected shutdown, reopen the same viewer in the same browser profile and choose **Search & analyze → Manage queries & indexes → Clear temporary indexes**. Close other viewer tabs if removal is blocked. If needed, use the browser’s site storage controls.
 
 ## Read the analysis
 
@@ -184,7 +190,7 @@ Browser saves may disappear if you move the viewer, clear site data or end priva
 
 Use **Save in tab** for temporary settings. For reuse after a reload, save queries and profiles separately from workspaces.
 
-1. Open **Search & analyze → Query library** or **Parser & field mapping → Profile library**.
+1. Open **Search & analyze → Manage queries & indexes → Query library** or **Parser & field mapping → Profile library**.
 2. Enter a name and choose **Save in browser**. Each browser library holds up to 50 queries or 32 profiles.
 3. Choose **Load** and check the source and filters before running a query. For a profile, check the preview before **Apply to source**.
 4. Use **Export library** to back up a collection and **Import library** to merge it. Each import can be up to 4 MiB. Review matching names before confirming. If another tab changed the library, reopen it and retry.
