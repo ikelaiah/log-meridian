@@ -190,6 +190,19 @@ button('forgetQuery').onclick=()=>{
   fill(empty())
 }
 button('addRule').onclick=()=>{invalidate();addRule().focus()}
+function useLiteral(){
+  const value=input('query').value
+  if(value.length>1024)return status('Shorten the search text to 1,024 characters before using it as a filter.')
+  const query=form()
+  if(!query.rules.some(r=>!r.field&&r.op==='contains'&&r.value===value)){
+    if(query.rules.length>=8)return status('Remove a filter before adding the search text. Limit 8.')
+    query.rules.push({field:'',op:'contains',value})
+    fill(query)
+  }
+  button('useLiteral').hidden=true
+  status('Search text added. Review the filters and source before running.')
+}
+button('useLiteral').onclick=useLiteral
 button('resetQuery').onclick=()=>{input('queryName').value='';savedList();fill(empty())}
 $('filters').oninput=e=>{if(e.target!==input('queryName'))invalidate()}
 button('cancelQuery').onclick=()=>{invalidate();status('Cancelled. No partial report retained.')}
@@ -312,6 +325,11 @@ export function openAnalysis<T extends Source>(items:T[],current:T|undefined,jum
   $('fieldNames').replaceChildren(...[...roles.filter(r=>r!=='Ignore').map(r=>'@'+r),...fields].map(f=>new Option(f,f)))
   if(!$('rules').childElementCount)fill(empty())
   savedList(library.value)
+  $<HTMLDetailsElement>('queryTools').open=false
+  button('useLiteral').hidden=ordered||!input('query').value
   status('Run with no filters to analyze all records. Closing cancels work and releases results.')
+  // A failed literal search can seed a fresh query, but never replace a draft.
+  if(!ordered&&!$('searchHelp').hidden&&!form().rules.length&&!input('queryName').value)useLiteral()
   dialog.showModal()
+  $('analysisBody').scrollTop=0
 }

@@ -9,7 +9,8 @@ import {formats,type Profile} from '../src/parser.js'
 import {grouped} from '../src/framing.js'
 import {edit,inspect,dismiss} from './profiles.js'
 
-import {openTimeline,closeTimeline,receiveTimes,resetTime,setSourceClock} from './timeline.js'
+import {openTimeline,closeTimeline,receiveTimes,resetTime,setSourceClock,sourceClock} from './timeline.js'
+import {candidate,interpret,recordClock} from '../src/time.js'
 import {showPayment,type Investigation} from './payment.js'
 import {sampleSources,type SampleSource} from '../src/payment.js'
 import {setupReports,receiveEvidence,closeReport} from './reports.js'
@@ -359,6 +360,26 @@ function scrollToRow(top:number){
   s.selected=Math.max(s.top,Math.min(s.selected,s.top+visible()-1))
   render()
 }
+function showRecordTime(s?:Source,line?:Line){
+  const label=$('recordTime')
+  label.hidden=true
+  label.replaceChildren()
+  if(!s?.analysis||!line?.parsed||line.warning)return
+  const clock=sourceClock(s)
+  if(!walkthrough&&!clock.shift)return
+  const settings={...clock,field:clock.field||candidate(s.analysis)}
+  const time=interpret(line.parsed,recordClock(line.parsed,settings,s.analysis))
+  if(!time.utc)return
+  const addTime=(basis:string,utc:string)=>{
+    const stamp=document.createElement('time')
+    stamp.dateTime=utc
+    stamp.textContent=basis+' UTC '+utc
+    label.append(stamp)
+  }
+  if(input('corrections').checked&&time.adjusted)addTime('Corrected',time.adjusted)
+  addTime('Recorded',time.utc)
+  label.hidden=false
+}
 function render(){
   const s=current
   const n=visible()
@@ -417,6 +438,7 @@ function render(){
   const range=selected?.physical!==undefined?'Lines '+fmt(selected.physical+1)+'–'+fmt(selected.last!+1):'Line '+fmt((selected?.number??0)+1)
   $('position').textContent=selected?range+'  ·  Byte '+fmt(selected.offset)+(selected.clipped?' · 16 KiB preview':''):''
   inspect(selected,s?.analysis)
+  showRecordTime(s,selected)
   button('bookmark').setAttribute('aria-pressed',String(!!s?.marks.has(s.selected)))
   button('annotate').disabled=button('bookmark').disabled=button('copy').disabled=!selected
   const noted=s&&selected&&s.marks.has(s.selected)&&markedOffsets(s,s.selected).some(key=>s.notes.has(key))
@@ -527,8 +549,8 @@ function reset(clearQuery=false){
 function hitStatus(bytes=0){
   const help=$('searchHelp')
   help.hidden=!needle||running||!!hits
-  help.textContent=help.hidden?'':$<HTMLSelectElement>('scope').selectedIndex&&sources.length>1?
-    'Check capitalization or switch to All sources.':'Check capitalization or use Search & analyze for more options.'
+  $('searchAdvice').textContent=$<HTMLSelectElement>('scope').selectedIndex&&sources.length>1?
+    'Check capitalization or switch to All sources.':'Check capitalization or try a filter.'
   $('hits').textContent=needle?(hits?fmt(ordinal||1)+' / '+fmt(hits):running?'Searching':'No matches')+
     (running?' · '+Math.floor(100*bytes/Math.max(scopeSize,1))+'%':''):''
   button('prev').disabled=button('next').disabled=!hits
@@ -602,9 +624,13 @@ button('expandSample').onclick=()=>{
 button('example').onclick=()=>{
   const state=walkthrough
   if(!state)return
-  void showPayment(state,(lesson,id,row)=>{
+  const shifts=sources.map(s=>input('corrections').checked?sourceClock(s).shift:0)
+  void showPayment(state,shifts,(lesson,id,row)=>{
     if(state!==walkthrough)return
-    reset(true)
+    // Keep completed results unless their scope no longer covers the destination.
+    if(running||($<HTMLSelectElement>('scope').selectedIndex&&current!==sources[id]))reset()
+    navToken++
+    reveal=undefined
     // Reviewing a record alone must not overwrite manual Timeline adjustments.
     if(state.applyClocks){
       for(const [i,s] of sources.entries())setSourceClock(s,lesson[i].clock)
@@ -632,8 +658,10 @@ function analyzeAll(ordered=false){
   openAnalysis(sources,current,(s,row)=>{activate(s,row);grid.focus()},ordered)
 }
 button('advanced').onclick=()=>analyzeAll()
+button('searchFilters').onclick=()=>analyzeAll()
 button('allTimes').onclick=()=>{closeTimeline();analyzeAll(true)}
 button('timeline').onclick=()=>openTimeline(sources,current,post,(s,row)=>{activate(s,row);grid.focus()})
+$('chronology').addEventListener('close',()=>showRecordTime(current,page.find(line=>line.number===current?.selected)))
 button('sidebar').onclick=()=>$('workspace').classList.toggle('hide')
 narrow.onchange=()=>$('workspace').classList.toggle('hide',narrow.matches)
 button('theme').onclick=()=>{

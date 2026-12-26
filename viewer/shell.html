@@ -38,7 +38,7 @@
 <p id="reviewLinks" hidden>Open on GitHub · <a href="https://github.com/ikelaiah/log-meridian/blob/v{{version}}/SECURITY.md" target="_blank" rel="noreferrer">Security notes</a> · <a href="https://github.com/ikelaiah/log-meridian/releases/tag/v{{version}}" target="_blank" rel="noreferrer">Release and checksums</a></p>
 </details>
 <details><summary>Remove saved data</summary>
-<p>Closing the tab leaves browser saves intact. Use <strong>Workspace → Restore</strong> to remove saved workspaces, reusable indexes and libraries. Use <strong>Search &amp; analyze → Clear temporary indexes</strong> after an interrupted sort. Remove downloaded files separately.</p>
+<p>Closing the tab leaves browser saves intact. Use <strong>Workspace → Restore</strong> to remove saved workspaces, reusable indexes and libraries. Use <strong>Search &amp; analyze → Manage queries &amp; indexes → Clear temporary indexes</strong> after an interrupted sort. Remove downloaded files separately.</p>
 </details>
 </section>
 <div id="workspace">
@@ -78,12 +78,12 @@
 <select id="scope" aria-label="Search scope"><option>All sources</option><option>This source</option></select>
 <button class="go" type="submit">Find</button>
 </form>
-<button id="advanced" title="Advanced search and analysis (Ctrl+Shift+F)" aria-label="Search &amp; analyze" data-icon="filter"><span>Search &amp; analyze</span></button>
+<button id="advanced" title="Advanced search and analysis (Ctrl+Shift+F)" aria-label="Search &amp; analyze"><span>Search &amp; analyze</span><span class="compactLabel">Analyze</span></button>
 <span id="hits" role="status"></span>
 <button id="prev" aria-label="Previous match" data-icon="up" disabled></button>
 <button id="next" aria-label="Next match" data-icon="down" disabled></button>
 <button id="stop" hidden>Cancel</button>
-<div id="searchHelp" role="status" hidden></div>
+<div id="searchHelp" hidden><span id="searchAdvice" role="status"></span> <button id="searchFilters">Search &amp; analyze</button></div>
 </div>
 <div id="notice" hidden role="alert"></div>
 <div id="active">
@@ -103,6 +103,7 @@
 <div class="tools"><button id="rawTab" aria-pressed="true">Raw</button><button id="fieldTab" aria-pressed="false">Fields</button><span id="position"></span><span class="flex"></span>
 <button id="annotate" data-icon="note" aria-label="Add note"><span>Note</span></button>
 <button id="bookmark" data-icon="mark">Bookmark</button><button id="copy" data-icon="copy">Copy</button></div>
+<div id="recordTime" role="group" aria-label="Timeline timestamps" hidden></div>
 <div id="warning" role="status" hidden></div>
 <pre id="detail" tabindex="0" aria-label="Selected source text"></pre>
 <div id="values" tabindex="0" aria-label="Parsed fields" hidden></div>
@@ -227,9 +228,6 @@
 <div class="profileBar"><span id="sourceName"></span><span class="flex"></span><button data-close>Cancel</button><button class="go" id="apply">Apply to source</button></div></dialog>
 <dialog id="analysis" aria-labelledby="analysisTitle">
 <div class="profileBar"><h3 id="analysisTitle">Search &amp; analyze</h3><span class="flex"></span>
-<select id="savedQuery" aria-label="Saved queries"></select><button id="forgetQuery">Forget</button>
-<button id="loadFilters">Import query</button><input hidden type="file" id="queryFile" accept=".json">
-<button id="downloadFilters" title="Includes field names and filter values">Export query</button>
 <button data-close data-icon="x" aria-label="Close analysis"></button></div>
 <div id="analysisBody">
 <form id="filters">
@@ -237,14 +235,13 @@
 <select id="querySource" aria-label="Query source"></select>
 <select id="mode" aria-label="Combine filters"><option>Match all filters</option><option>Match any filter</option></select>
 <label><input id="foldCase" type="checkbox"> Ignore case</label>
-<span class="flex"></span><button type="button" id="addRule">+ Filter</button>
+<span class="flex"></span><button type="button" id="useLiteral" hidden>Use search text</button><button type="button" id="addRule">+ Filter</button>
 </div>
 <div id="rules"></div><datalist id="fieldNames"></datalist>
-<small>Blank field searches the original record. Use @Severity or @Duration for mapped roles, or enter a field name. Regex uses RE2 syntax without slashes. Exported queries include filter values.</small>
+<small>Leave the field blank to search the original record. Use a field name or a mapped role such as @Severity. Regex uses RE2 syntax without slashes.</small>
 <div id="orderControls" class="profileBar">
 <label>Result order <select id="order"><option value="file">File order</option><option value="utc">UTC across files</option></select></label>
 <label hidden id="diskLabel"><input type="checkbox" id="disk"> Allow temporary disk index</label>
-<span class="flex"></span><button type="button" id="clearScratch">Clear temporary indexes</button>
 </div>
 <small id="orderHint"></small>
 <details id="interval"><summary>Time range &amp; before / after comparison</summary>
@@ -255,9 +252,18 @@
 </div><small>Uses Timeline date and zone settings without clock shifts. Unplaced events stay outside time ranges and comparisons.</small></details>
 <div class="profileBar">
 <button class="go" id="runQuery">Run analysis</button><button type="button" id="cancelQuery" hidden>Cancel</button>
-<button id="resetQuery" type="button">Reset</button><span class="flex"></span>
-<input id="queryName" maxlength="60" aria-label="Query name" placeholder="Query name"><button type="button" id="saveQuery">Save in tab</button><button type="button" id="queryLibrary">Query library</button>
+<button id="resetQuery" type="button">Reset</button>
 </div></form>
+<details id="queryTools"><summary id="queryToolsToggle">Manage queries &amp; indexes</summary>
+<div class="profileBar">
+<select id="savedQuery" aria-label="Saved queries"></select><button id="forgetQuery">Forget</button>
+<input id="queryName" maxlength="60" aria-label="Query name" placeholder="Query name"><button id="saveQuery">Save in tab</button><button id="queryLibrary">Query library</button>
+</div>
+<div class="profileBar">
+<button id="loadFilters">Import query</button><input hidden type="file" id="queryFile" accept=".json">
+<button id="downloadFilters" title="Includes field names and filter values">Export query</button>
+<button id="clearScratch">Clear temporary indexes</button>
+</div><small>Exported queries include field names and filter values.</small></details>
 <p id="storageStatus" role="status"></p>
 <p id="analysisStatus" role="status"></p><progress id="queryProgress" aria-label="Query progress" hidden></progress>
 <div id="firstHit"></div>
@@ -341,6 +347,7 @@
 <div id="caseBody" hidden>
 <p id="clockSummary">Clock corrections relative to checkout <span id="clockOffsets"></span></p>
 <div class="profileBar"><h2>Event order · UTC</h2><span class="flex"></span><div id="clockMode" role="group" aria-label="Event time basis"><button id="observed" aria-pressed="true">Recorded</button><button id="adjusted" aria-pressed="false">Apply corrections</button></div></div>
+<p id="caseBasis"></p>
 <p id="caseHint" role="status"></p>
 <div id="finding" hidden><p>The ledger reports a 5,000 ms lock wait and rollback. The adjusted sequence supports a timeout propagating through the gateway to checkout. These logs do not identify the lock holder or establish why the lock was unavailable.</p></div>
 <details id="calibration"><summary>Inspect clock evidence</summary>
@@ -349,7 +356,7 @@
 <div id="caseEvents" aria-label="Transaction events" role="group"></div>
 <div id="caseEvidence"><strong id="caseRecord"></strong><p id="caseLink"></p><pre id="caseRaw" tabindex="0"></pre></div>
 <p id="caseAction"></p>
-<div class="profileBar"><button id="resetCase">Reset investigation</button><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
+<div class="profileBar" id="caseFooter"><button id="resetCase">Reset investigation</button><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
 </div></dialog>
 <dialog id="guide"><h3>Keyboard shortcuts</h3><dl>
 <dt>R</dt><dd>Prepare an investigation report</dd><dt>Ctrl S</dt><dd>Save or restore a workspace</dd><dt>N</dt><dd>Annotate selected record</dd>

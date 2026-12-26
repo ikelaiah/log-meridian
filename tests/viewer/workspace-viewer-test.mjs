@@ -96,6 +96,7 @@ try{
   await wait(()=>document.querySelector('#sessionStatus').textContent.includes('unchanged'))
   await press('Escape')
   await click('advanced')
+  await click('queryToolsToggle')
   await click('clearScratch')
   await wait(()=>document.querySelector('#storageStatus').textContent.startsWith('Cleared 0'))
   await press('Escape')

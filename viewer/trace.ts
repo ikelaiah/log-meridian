@@ -112,11 +112,15 @@ export function describeTrace(trace:TraceResult,name:(id:number)=>string,unavail
 }
 
 const field=(key:Key)=>key.field+(key.manual?' (mapped)':' (alias)')
+/** The trace origin stays fixed when the user selects another event. */
+export function linkLabel(link:Link){
+  return link.kind==='Selected'?'Trace start':link.kind
+}
 export function evidence(e:Event,name:(id:number)=>string){
   const link=links.get(address(e))
   if(!link)return ''
   const {kind,reason,parent,from,to}=link
-  if(!parent||kind==='Selected')return kind+' · '+reason
+  if(!parent||kind==='Selected')return linkLabel(link)+' · '+reason
   const value=from&&to?' · '+from.role+' = '+from.value+' · '+field(from)+' → '+field(to):''
   return kind+' · '+reason+value+' · from '+name(parent.id)+' row '+fmt(parent.row+1)
 }
