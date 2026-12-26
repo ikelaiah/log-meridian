@@ -1,6 +1,6 @@
 import type {Request,Response} from '../src/protocol.js'
 import {lineLimit,type Line,type Location} from '../src/pages.js'
-import {$,input,button,fmt,size,icon,decorate,formatText,examples} from './view.js'
+import {$,input,button,fmt,size,icon,decorate,formatText,compactRecord} from './view.js'
 import {bookmarkLimit,noteLimit} from '../src/workspace.js'
 import {collectIndexes} from './indexes.js'
 import {setupWorkspaces,resetWorkspace} from './workspaces.js'
@@ -11,7 +11,7 @@ import {edit,inspect,dismiss} from './profiles.js'
 
 import {openTimeline,closeTimeline,receiveTimes,resetTime,setSourceClock} from './timeline.js'
 import {showPayment} from './payment.js'
-import type {SampleSource} from '../src/payment.js'
+import {sampleSources,type SampleSource} from '../src/payment.js'
 import {setupReports,receiveEvidence,closeReport} from './reports.js'
 import {openAnalysis,closeAnalysis} from './analysis.js'
 declare const WORKER_CODE:string
@@ -22,8 +22,10 @@ let seekOffset=0
 let reveal:{id:number,row:number}|undefined
 const sources:Source[]=[]
 const narrow=matchMedia('(max-width:900px)')
+const compact=matchMedia('(max-width:660px)')
 const grid=$('grid'),rail=input('rail'),query=input('query')
-const lineHeight=parseFloat(getComputedStyle(grid).lineHeight)
+let lineHeight=parseFloat(getComputedStyle(grid).lineHeight)
+let walkthrough=false
 let worker:Worker|undefined, current:Source|undefined
 let serial=0, pageToken=0, searchKey=0, navToken=0
 let demo=false, paused=false, running=false, needle='',hits=0,ordinal=0,scopeSize=0
@@ -86,7 +88,8 @@ function receive(m:Response){
       if(reveal?.id===s.id&&reveal.row<s.rows){
         activate(s,reveal.row)
         reveal=undefined
-      }else if(s===current && (old<visible()+1||!page.length)) render()
+      }else if(s===current&&old<=s.selected&&s.selected<s.rows)move(s.selected)
+      else if(s===current && (old<visible()+1||!page.length)) render()
       break
     }
     case 'page':
@@ -234,6 +237,9 @@ button('parser').onclick=()=>{
 }
 function applyProfile(s:Source,old:Profile,p:Profile){
   if(!sources.includes(s))return
+  // Changing the parser can change the row numbers used by the walkthrough.
+  walkthrough=false
+  $('example').hidden=true
   resetTime(s)
   reset()
   notice()
@@ -264,7 +270,7 @@ function activate(s?:Source,row?:number){
   if(narrow.matches) $('workspace').classList.add('hide')
   $('filename').textContent=s?.file.name??'No source selected'
   parserLabel()
-  $('example').hidden=!demo
+  $('example').hidden=!walkthrough
   $('empty').hidden=!!s
   grid.hidden=rail.hidden=!s
   list()
@@ -286,7 +292,7 @@ function clear(){
   pageToken++
   pending=-1
   sources.length=0
-  demo=paused=false
+  walkthrough=demo=paused=false
   input('files').value=''
   reset(true)
   notice()
@@ -297,9 +303,10 @@ function remove(s:Source){
   reset(true)
   post({op:'remove',id:s.id})
   sources.splice(sources.indexOf(s),1)
+  walkthrough=false
   activate(current===s?sources[0]:current)
 }
-function openFiles(files:File[],example=false,lesson?:{sources:SampleSource[],id:number,row:number}){
+function openFiles(files:File[],example?:SampleSource[]){
   if(!files.length) return
   closeAnalysis(true)
   closeTimeline()
@@ -307,23 +314,21 @@ function openFiles(files:File[],example=false,lesson?:{sources:SampleSource[],id
   if(demo) clear()
   reset(true)
   notice()
-  demo=example
+  walkthrough=demo=!!example
   const added=files.map(file=>newSource(file,++serial))
   sources.push(...added)
-  if(lesson){
-    added[lesson.id].selected=lesson.row
-    for(const [i,s] of added.entries())setSourceClock(s,lesson.sources[i].clock)
-    input('corrections').checked=true
-  }else if(example){
-    added[0].selected=9
-    added[1].selected=2
-    added[2].selected=1
-    added[0].marks.add(9)
-    added[1].marks.add(2)
+  if(example){
+    for(const [i,s] of added.entries())setSourceClock(s,example[i].clock)
+    // Bookmark the checkout failure and the ledger timeout after the five sync rows.
+    for(const s of [added[0],added[2]]){
+      s.selected=6
+      s.marks.add(s.selected)
+    }
+    $('exampleLabel').textContent='Try investigation'
   }
-  activate(added[lesson?.id??0])
+  activate(added[0])
   if(paused) pause()
-  post({op:'add',files:added.map(({id,file},i)=>({id,file,profile:lesson?.sources[i].profile}))})
+  post({op:'add',files:added.map(({id,file},i)=>({id,file,profile:example?.[i].profile}))})
 }
 function pause(){
   if(running) return
@@ -393,7 +398,8 @@ function render(){
     }
     const text=document.createElement('span')
     text.className='text'
-    formatText(text,line.text.slice(0,1024).replace(/\r?\n/g,' ↵ '),needle)
+    if(compact.matches)compactRecord(text,line,s.analysis?.profile,needle)
+    else formatText(text,line.text.slice(0,1024).replace(/\r?\n/g,' ↵ '),needle)
     if(line.warning||line.parsed?.warning){
       row.title=line.warning||line.parsed?.warning||''
       row.classList.add(row.title.startsWith('Column header')?'columns':'diagnostic')
@@ -514,6 +520,10 @@ function reset(clearQuery=false){
   render()
 }
 function hitStatus(bytes=0){
+  const help=$('searchHelp')
+  help.hidden=!needle||running||!!hits
+  help.textContent=help.hidden?'':$<HTMLSelectElement>('scope').selectedIndex&&sources.length>1?
+    'Check capitalization or switch to All sources.':'Check capitalization or use Search & analyze for more options.'
   $('hits').textContent=needle?(hits?fmt(ordinal||1)+' / '+fmt(hits):running?'Searching':'No matches')+
     (running?' · '+Math.floor(100*bytes/Math.max(scopeSize,1))+'%':''):''
   button('prev').disabled=button('next').disabled=!hits
@@ -570,11 +580,19 @@ setupWorkspaces(()=>({sources,active:sources.indexOf(current!),demo}),(items,sig
   $('foot').textContent=outcome+' · '+w.name
   if(indexes)notice(outcome+(reused<items.length?' · Rebuilt missing or incompatible indexes.':''))
 })
-const showExample=()=>{if(!sources.length) openFiles(examples(),true)}
+function showExample(){
+  if(sources.length)return
+  const example=sampleSources()
+  openFiles(example.map(s=>s.file),example)
+}
 button('demo').onclick=button('try').onclick=showExample
-button('example').onclick=()=>void showPayment((sources,id,row)=>{
-  if(!demo)return
-  openFiles(sources.map(s=>s.file),true,{sources,id,row})
+button('example').onclick=()=>void showPayment((lesson,id,row)=>{
+  if(!walkthrough)return
+  reset(true)
+  for(const [i,s] of sources.entries())setSourceClock(s,lesson[i].clock)
+  input('corrections').checked=true
+  $('exampleLabel').textContent='Review investigation'
+  activate(sources[id],row)
   grid.focus()
 })
 button('open').onclick=()=>input('files').click()
@@ -677,6 +695,8 @@ document.onkeydown=e=>{
 }
 // A smaller viewport can put the selection outside the rendered page.
 new ResizeObserver(()=>{
+  lineHeight=parseFloat(getComputedStyle(grid).lineHeight)
+  $('rowLabel').textContent=compact.matches?'Summary':'Source text'
   if(current?.rows)move(current.selected)
   else render()
 }).observe(grid)

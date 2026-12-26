@@ -6,7 +6,8 @@ import type {TimelineEvent} from './protocol.js'
 
 export type SampleSource={name:string,file:File,profile:Profile,clock:Clock}
 
-function sampleSources():SampleSource[]{
+/** Build the three fictional logs shared by the viewer and walkthrough. */
+export function sampleSources():SampleSource[]{
   const checkout:string[]=[],gateway=['event_time,priority,payment_ref,activity,request_id,description'],ledger:string[]=[]
   // Simultaneous observations independent of either transaction.
   for(let i=0;i<5;i++){

@@ -5,7 +5,9 @@ import {$,button} from './view.js'
 const dialog=$<HTMLDialogElement>('payment')
 
 export async function showPayment(load:(sources:SampleSource[],id:number,row:number)=>void){
-  dialog.showModal()
+  if(!dialog.open)dialog.showModal()
+  const retry=button('retryCase')
+  retry.hidden=true
   $('caseBody').hidden=true
   $('caseStatus').textContent='Reading sample records…'
   $<HTMLDetailsElement>('calibration').open=false
@@ -43,7 +45,7 @@ export async function showPayment(load:(sources:SampleSource[],id:number,row:num
       button('observed').ariaPressed=String(!adjust)
       button('adjusted').ariaPressed=String(adjust)
       $('caseHint').textContent=adjust?
-        'Checkout is the reference. Gateway '+correction(1)+' · Ledger '+correction(2)+'. The original records remain unchanged.':
+        'The ledger timeout occurred 160 ms before HTTP 502. Gateway '+correction(1)+' · Ledger '+correction(2)+' relative to checkout. Original records are unchanged.':
         'Gateway starts before checkout. The lock timeout appears after the 502. Review the clock checks, then apply corrections.'
       $('caseEvents').replaceChildren()
       for(const e of [...trace].sort((a,b)=>stamp(a)-stamp(b))){
@@ -61,7 +63,10 @@ export async function showPayment(load:(sources:SampleSource[],id:number,row:num
       $('finding').hidden=!adjust
     }
     button('observed').onclick=()=>draw(false)
-    button('adjusted').onclick=()=>draw(true)
+    button('adjusted').onclick=()=>{
+      draw(true)
+      $('caseHint').scrollIntoView({block:'nearest'})
+    }
     button('loadCase').onclick=()=>{
       dialog.close()
       for(const [i,s] of sources.entries())s.clock.shift=corrected?shifts[i]:0
@@ -70,5 +75,11 @@ export async function showPayment(load:(sources:SampleSource[],id:number,row:num
     $('caseStatus').textContent=''
     $('caseBody').hidden=false
     draw(false)
-  }catch(error){$('caseStatus').textContent='Sample unavailable. '+String(error)}
+  }catch(error){
+    if(!dialog.open)return
+    $('caseStatus').textContent='Could not read the sample. Retry or close this window to inspect the logs directly. '+String(error)
+    retry.hidden=false
+    retry.onclick=()=>void showPayment(load)
+    retry.focus()
+  }
 }

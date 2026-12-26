@@ -408,7 +408,7 @@ async function measureIndexes(path,mib,prefix){
     }
   }))
   await page.reload()
-  await wait(()=>document.querySelector('#line9.selected'))
+  await wait(()=>document.querySelector('#line6.selected'))
   await click('clear')
   await click('workspaces')
   await click('browseWorkspaces')

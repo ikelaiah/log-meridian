@@ -19,13 +19,13 @@ Select **Try investigation** above the search bar. With your own files open, the
 1. Compare the recorded times. The gateway appears to start before the request, and the ledger timeout appears after the HTTP 502.
 2. Choose **Inspect clock evidence**. Five shared events show that Gateway is 4.8 seconds slow and Ledger is 12.4 seconds fast relative to Checkout.
 3. Choose **Apply corrections** and select **Lock timeout**. The timeout now appears before the HTTP 502. Read the original record to confirm the five-second wait and rollback. Switch to **Recorded** to compare.
-4. Choose **Inspect in viewer** to replace the examples and their bookmarks with the three sample logs. Use **Timeline → Trace selected** to see how the gateway’s activity ID connects the timeout to checkout.
+4. Choose **Inspect in viewer** to jump to the selected record in the opening logs. Timeline uses the clock settings you chose. Your bookmarks and notes stay in place. Use **Timeline → Trace selected** to see how the gateway’s activity ID connects the timeout to checkout.
 
 ## Open a workspace
 
 Before opening private logs, use a [verified offline copy](../README.md#open-your-own-logs-offline) in a dedicated browser profile. See [security and local data](../SECURITY.md).
 
-Try searching the opening examples for `TX-88492`. Press **F3** to follow the ID from plain text to CSV.
+Try searching the opening examples for `TX-88492`. Press **F3** to follow the ID from JSON Lines to CSV. On narrow screens the grid shows a compact summary. Select a row to read the original record below.
 
 Drop your own logs onto the viewer or press **Ctrl+O**. The first import replaces the examples. Later imports add files, up to 32 in total. Keep the originals accessible and unchanged. Closing a file removes its bookmarks, so [save your workspace](#save-and-restore-an-investigation) first.
 
@@ -122,7 +122,7 @@ The viewer requests cleanup when you close results, change filters or cancel. Af
 
 ## Reconstruct a transaction
 
-Select an event and choose **Timeline → Trace selected**. In the opening examples, start with the checkout timeout. Its transaction ID leads to a payment row in the CSV. Map the ledger’s `operation` field to **Correlation ID** in **Parser** to follow the payment’s activity ID to the timeout.
+Select an event and choose **Timeline → Trace selected**. In the opening examples, start with the HTTP 502 at checkout. Its transaction ID leads to a payment row in the gateway CSV. The sample ledger profile maps `operation` to **Correlation ID** so you can follow the gateway’s activity ID to the timeout.
 
 - **Verified ID** means the same identifier value and role. Check the source records before drawing conclusions about cause.
 - **Inferred** can indicate a link through another record. Check the parent row, fields and values. Toggle **Include inferred** to see which events depend on these links.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
-<title>Log Meridian · v1.0.0</title>
+<title>Log Meridian · v1.0.1</title>
 <style>:root{
  --paper:#fff;--side:#f5f7fa;--ink:#1d2b3c;--muted:#53657a;--edge:#dce3ea;
  --accent:#006d67;--chosen:#dcf3ef;--hover:#e9eef4;--danger:#ac283c;--amber:#965500;--blue:#355a9d;
@@ -102,6 +102,7 @@ select{border-left:none;border-radius:0;padding:0 6px}
 #search .go{border-radius:0 5px 5px 0}
 .go:hover:not(:disabled){background:#005951}
 #hits{font-size:12px;color:var(--muted);margin-left:auto;padding-left:12px}
+#searchHelp{flex-basis:100%;font-size:13px;color:var(--muted);padding:4px}
 #active{height:48px;padding:0 18px;flex:none}
 #filename{font-size:15px;font-weight:630}
 .sample{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none;padding:16px 22px;background:var(--chosen);border-bottom:1px solid var(--edge)}
@@ -115,7 +116,7 @@ select{border-left:none;border-radius:0;padding:0 6px}
 @media(max-width:680px),(max-height:675px){
  .sample{padding:9px 10px;gap:5px}
  .sample h2{font-size:15px;letter-spacing:0}
- .sample p,.route,#example span{display:none}
+ .sample p,.route,#example [data-icon]{display:none}
  #example{padding:0 9px;font-size:12px;height:32px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -125,6 +126,8 @@ select{border-left:none;border-radius:0;padding:0 6px}
 #payment{width:min(850px,96vw);max-height:94dvh;overflow:auto}
 #payment h3{font-size:24px;letter-spacing:-.5px;margin:4px 0}
 #payment p{margin:6px 0 12px;font-size:13px}
+#payment:has(#adjusted[aria-pressed=true]) #caseHint{color:var(--accent);font-weight:600}
+#caseStatus{overflow-wrap:anywhere}
 #payment summary{color:var(--accent);cursor:pointer;font-weight:600}
 #calibration{margin-bottom:14px;padding:10px;background:var(--side)}
 #checks{font:12px/1.6 var(--mono);overflow-wrap:anywhere}
@@ -208,7 +211,10 @@ dialog p{color:var(--muted);line-height:1.5}
  #position{white-space:normal;font-size:11px}
  .tools button{padding:0 4px;font-size:12px}
  #inspector{height:25vh;min-height:90px}
- #grid{font-size:12px}
+ #grid{--line:48px;font-size:12px}
+ .row .text{display:flex;flex-direction:column;justify-content:center;line-height:19px;padding-left:9px}
+ .row .text>span{overflow:hidden;text-overflow:ellipsis}
+ .row .meta{color:var(--muted);font-size:11px}
  .ln{padding-right:4px;font-size:10px}
  .ln b{margin-left:0}
 }
@@ -854,7 +860,7 @@ MIT License, as follows:
 <p>Scripts, styles and workers are bundled. The page’s Content Security Policy blocks script connections and form submissions.</p>
 <p>Use fictional data. Open Developer Tools → Network, reload, then clear the list. Search and trace the examples. Expect no new requests from the viewer.</p>
 <p>Before opening a downloaded release, compare the SHA-256 of <code>Log-Meridian.html</code> with the trusted checksum for that version. Use a dedicated browser profile.</p>
-<p id="reviewLinks" hidden>Open on GitHub · <a href="https://github.com/ikelaiah/log-meridian/blob/v1.0.0/SECURITY.md" target="_blank" rel="noreferrer">Security notes</a> · <a href="https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.0" target="_blank" rel="noreferrer">Release and checksums</a></p>
+<p id="reviewLinks" hidden>Open on GitHub · <a href="https://github.com/ikelaiah/log-meridian/blob/v1.0.1/SECURITY.md" target="_blank" rel="noreferrer">Security notes</a> · <a href="https://github.com/ikelaiah/log-meridian/releases/tag/v1.0.1" target="_blank" rel="noreferrer">Release and checksums</a></p>
 </details>
 <details><summary>Remove saved data</summary>
 <p>Closing the tab leaves browser saves intact. Use <strong>Workspace → Restore</strong> to remove saved workspaces, reusable indexes and libraries. Use <strong>Search &amp; analyze → Clear temporary indexes</strong> after an interrupted sort. Remove downloaded files separately.</p>
@@ -888,7 +894,7 @@ MIT License, as follows:
 <g fill="currentColor"><circle cx="42" cy="17" r="4"/><circle cx="180" cy="17" r="4"/><circle cx="318" cy="17" r="4"/></g>
 <g text-anchor="middle" fill="currentColor"><text x="42" y="51">Checkout</text><text x="180" y="51">Gateway</text><text x="318" y="51">Ledger</text></g>
 </svg>
-<button id="example" class="go" hidden>Try investigation <span data-icon="forward"></span></button>
+<button id="example" class="go" hidden><span id="exampleLabel">Try investigation</span><span data-icon="forward"></span></button>
 </section>
 <div class="toolbar">
 <form id="search">
@@ -901,6 +907,7 @@ MIT License, as follows:
 <button id="prev" aria-label="Previous match" data-icon="up" disabled></button>
 <button id="next" aria-label="Next match" data-icon="down" disabled></button>
 <button id="stop" hidden>Cancel</button>
+<div id="searchHelp" role="status" hidden></div>
 </div>
 <div id="notice" hidden role="alert"></div>
 <div id="active">
@@ -909,7 +916,7 @@ MIT License, as follows:
 <span class="flex"></span><span id="linecount"></span>
 <button id="jump" data-icon="jump">Go to line</button>
 </div>
-<div class="labels"><span id="unit">Line</span><span>Source text</span></div>
+<div class="labels"><span id="unit">Line</span><span id="rowLabel">Source text</span></div>
 <div class="window">
 <div id="grid" tabindex="0" role="listbox" aria-label="Source lines"></div>
 <input type="range" aria-label="Scroll to line" id="rail" min="0" max="0" value="0">
@@ -1153,6 +1160,7 @@ MIT License, as follows:
 <h3 id="caseTitle">The missing payment</h3>
 <p>Checkout returned HTTP 502. Did the gateway reject the payment? Follow the transaction into the ledger and check the clocks before drawing a conclusion.</p>
 <div id="caseStatus" role="status"></div>
+<button id="retryCase" class="go" hidden>Retry investigation</button>
 <div id="caseBody" hidden>
 <details id="calibration"><summary>Inspect clock evidence</summary>
 <p>Checkout uses ISO UTC. The gateway records day-first CSV dates in UTC. The ledger uses Unix milliseconds. All five clock checks represent simultaneous events in this fictional system. Corrections reverse each median offset relative to checkout.</p>
@@ -1162,14 +1170,14 @@ MIT License, as follows:
 <div id="caseEvents" aria-label="Transaction events" role="group"></div>
 <div id="caseEvidence"><strong id="caseRecord"></strong><p id="caseLink"></p><pre id="caseRaw" tabindex="0"></pre></div>
 <div id="finding" hidden><h2>Finding</h2><p>The ledger reports a 5,000 ms lock wait and rollback. The adjusted sequence supports a timeout propagating through the gateway to checkout. These logs do not identify the lock holder or establish why the lock was unavailable.</p></div>
-<div class="profileBar"><small>Replaces the example logs and their bookmarks with these three samples.</small><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
+<div class="profileBar"><small>Uses the selected clock settings in Timeline. Keeps your bookmarks and notes.</small><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
 </div></dialog>
 <dialog id="guide"><h3>Keyboard shortcuts</h3><dl>
 <dt>R</dt><dd>Prepare an investigation report</dd><dt>Ctrl S</dt><dd>Save or restore a workspace</dd><dt>N</dt><dd>Annotate selected record</dd>
 <dt>Ctrl O</dt><dd>Open local files</dd><dt>Ctrl F</dt><dd>Find exact text</dd><dt>Ctrl Shift F</dt><dd>Search &amp; analyze</dd><dt>Ctrl G</dt><dd>Go to line</dd><dt>F3 / Shift F3</dt><dd>Next / previous match</dd>
 <dt>↑ ↓ / PgUp PgDn</dt><dd>Move through lines</dd><dt>Home / End</dt><dd>First / last indexed line</dd><dt>B</dt><dd>Toggle bookmark</dd><dt>Esc</dt><dd>Cancel search</dd></dl>
 <p>Search is case sensitive. Use Parser for grouping and overrides, then Fields to inspect a record. Times appear exactly as recorded. Use Workspace to keep bookmarks and notes. Reselect the original logs to restore.</p>
-<p>Log Meridian · v1.0.0 · Local processing</p>
+<p>Log Meridian · v1.0.1 · Local processing</p>
 <button data-close class="go">Done</button></dialog>
 <script>"use strict";
 (() => {
@@ -4158,106 +4166,6 @@ MIT License, as follows:
   var scanSize = 4 * MiB;
   var lineLimit = 16384;
 
-  // viewer/view.ts
-  var $ = (id) => document.getElementById(id);
-  var input = (id) => $(id);
-  var button = (id) => $(id);
-  var fmt = (n2) => n2.toLocaleString("en-US");
-  function size(n2) {
-    const i2 = n2 ? Math.min(3, Math.floor(Math.log2(n2) / 10)) : 0;
-    return (n2 / 1024 ** i2).toFixed(i2 ? 1 : 0) + " " + ["B", "KiB", "MiB", "GiB"][i2];
-  }
-  var paths = {
-    forward: "M4 12h16m-7-7 7 7-7 7",
-    report: "M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6M9 16h6",
-    workspace: "M3 4h7l2 2h9v14H3z M7 11h10M7 15h6",
-    note: "M5 3h14v12l-6 6H5z M13 21v-6h6M8 8h8M8 12h4",
-    panel: "M3 4h18v16H3z M9 4v16",
-    folder: "M3 18V5h7l2 3h9v4M3 19l3-8h16l-3 8Z",
-    shield: "M12 2L3 6v6q1 6 9 10 8-4 9-10V6ZM8 12l3 3 5-6",
-    moon: "M20 15A9 9 0 019 3a9 9 0 1011 12Z",
-    sun: "M17 12a5 5 0 11-10 0 5 5 0 0110 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
-    keys: "M2 5h20v14H2zM6 9h.2m4 0h.2m4 0h.2m4 0h.2M6 12h.2m4 0h.2m4 0h.2m4 0h.2M8 15h8",
-    clear: "M8 6h13M8 12h13M8 18h13M2 10l4 4m0-4-4 4",
-    mark: "M6 3h12v18l-6-4-6 4Z",
-    copy: "M8 8h12v13H8zM4 16V3h12",
-    search: "M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6",
-    up: "M6 15l6-6 6 6",
-    down: "M6 9l6 6 6-6",
-    x: "M6 6l12 12M6 18 18 6",
-    jump: "M20 5v9H4m6-6-6 6 6 6",
-    book: "M12 6Q9 3 2 4v15q7-1 10 2 3-3 10-2V4q-7-1-10 2v15",
-    file: "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6",
-    table: "M3 4h18v16H3zM3 9h18M3 14h18M9 9v11",
-    json: "M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3"
-  };
-  function icon(name3) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS(svg.namespaceURI, "path");
-    for (const [k2, v2] of Object.entries({ d: paths[name3], stroke: "currentColor", fill: "none", "stroke-width": "1.7", "stroke-linejoin": "round", "stroke-linecap": "round" })) path.setAttribute(k2, v2);
-    svg.append(path);
-    return svg;
-  }
-  function decorate() {
-    for (const el of document.querySelectorAll("[data-icon]")) {
-      el.prepend(icon(el.dataset.icon));
-      if (el.ariaLabel) el.title = el.ariaLabel;
-    }
-  }
-  function formatText(el, text2, query2) {
-    el.replaceChildren();
-    const severity2 = /\b(INFO|WARN|ERROR|DEBUG|FAIL|FATAL|WARNING)\b/.exec(text2);
-    if (!query2 && severity2) {
-      const span = document.createElement("span");
-      const word = severity2[0];
-      span.className = /ERROR|FAIL|FATAL/.test(word) ? "error" : word.startsWith("WARN") ? "warn" : word.toLowerCase();
-      span.textContent = word;
-      el.append(text2.slice(0, severity2.index), span, text2.slice(severity2.index + word.length));
-      return;
-    }
-    let from = 0;
-    for (let n2 = 0; query2 && n2 < 64; n2++) {
-      const at2 = text2.indexOf(query2, from);
-      if (at2 < 0) break;
-      const mark = document.createElement("mark");
-      mark.textContent = query2;
-      el.append(text2.slice(from, at2), mark);
-      from = at2 + query2.length;
-    }
-    el.append(text2.slice(from));
-  }
-  function examples() {
-    const entries = [
-      "INFO   [gateway]   POST /v1/checkout  request=req-82f1",
-      "DEBUG  [auth]      Session validated  user=usr-428",
-      "INFO   [cart]      Loaded 3 items  cart=crt-1892",
-      "INFO   [orders]    Created order  order=ORD-4231  total=148.50",
-      "DEBUG  [inventory] Checking availability  warehouse=SYD-02",
-      "INFO   [inventory] Reserved 3 items  ttl=300s",
-      "INFO   [payments]  Authorisation started  transaction=TX-88492",
-      "WARN   [payments]  Upstream response delayed  elapsed=2000ms",
-      "DEBUG  [payments]  Waiting for ledger  activity=AC-991",
-      "ERROR  [payments]  Ledger lock timeout  transaction=TX-88492  elapsed=5000ms",
-      "WARN   [orders]    Rolling back order  order=ORD-4231",
-      "INFO   [inventory] Released reservation  warehouse=SYD-02",
-      "ERROR  [gateway]   POST /v1/checkout  502  request=req-82f1",
-      "INFO   [audit]     Failure recorded  ticket=INC-782",
-      "INFO   [health]    GET /ready  200  latency=8ms"
-    ];
-    const raw = Array.from({ length: 180 }, (_2, i2) => {
-      const time = new Date(Date.UTC(2026, 4, 4, 10, 14, 20) + Math.floor(i2 / 15) * 18e3 + [0, 14, 31, 65, 80, 97, 126, 2126, 3299, 5126, 5153, 5174, 5202, 5310, 7200][i2 % 15]);
-      const event = entries[i2 % 15].replace("88492", String(88492 + Math.floor(i2 / 15))).replace("AC-991", "AC-" + (991 + Math.floor(i2 / 15)));
-      return time.toISOString().slice(0, -1).replace("T", " ") + "  " + event;
-    });
-    return [
-      new File([raw.join("\n")], "checkout-api.log"),
-      new File(['event_time,priority,payment_ref,activity,description\r\n04/05/2026 10:14:20.128,INFO,TX-88492,AC-991,Authorisation started\r\n04/05/2026 10:14:25.131,ERROR,TX-88492,AC-991,"Timeout, ledger failed\r\nWaited 5000 ms before rollback"'], "payments.csv"),
-      new File(['{"ts":1777889660129,"activity":"AC-991","message":"Acquiring lock"}\n{"ts":1777889665129,"level":"ERROR","operation":"AC-991","wait_ms":5000,"details":{"reason":"Lock timeout"}}'], "ledger.jsonl")
-    ];
-  }
-
   // src/xml.ts
   var import_saxes = __toESM(require_saxes(), 1);
   var container = /^<\/?(?:[\w.-]+:)?(?:logs|events|entries|records|root|eventset|logentries)(?=[\s/>])/i;
@@ -5043,6 +4951,105 @@ MIT License, as follows:
       }
     }
     return { ...detected, headers, sampled, invalid, layouts, fields: [...values].map(([name3, list5]) => suggest(name3, list5, sampled)) };
+  }
+
+  // viewer/view.ts
+  var $ = (id) => document.getElementById(id);
+  var input = (id) => $(id);
+  var button = (id) => $(id);
+  var fmt = (n2) => n2.toLocaleString("en-US");
+  function size(n2) {
+    const i2 = n2 ? Math.min(3, Math.floor(Math.log2(n2) / 10)) : 0;
+    return (n2 / 1024 ** i2).toFixed(i2 ? 1 : 0) + " " + ["B", "KiB", "MiB", "GiB"][i2];
+  }
+  var paths = {
+    forward: "M4 12h16m-7-7 7 7-7 7",
+    report: "M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6M9 16h6",
+    workspace: "M3 4h7l2 2h9v14H3z M7 11h10M7 15h6",
+    note: "M5 3h14v12l-6 6H5z M13 21v-6h6M8 8h8M8 12h4",
+    panel: "M3 4h18v16H3z M9 4v16",
+    folder: "M3 18V5h7l2 3h9v4M3 19l3-8h16l-3 8Z",
+    shield: "M12 2L3 6v6q1 6 9 10 8-4 9-10V6ZM8 12l3 3 5-6",
+    moon: "M20 15A9 9 0 019 3a9 9 0 1011 12Z",
+    sun: "M17 12a5 5 0 11-10 0 5 5 0 0110 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
+    keys: "M2 5h20v14H2zM6 9h.2m4 0h.2m4 0h.2m4 0h.2M6 12h.2m4 0h.2m4 0h.2m4 0h.2M8 15h8",
+    clear: "M8 6h13M8 12h13M8 18h13M2 10l4 4m0-4-4 4",
+    mark: "M6 3h12v18l-6-4-6 4Z",
+    copy: "M8 8h12v13H8zM4 16V3h12",
+    search: "M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6",
+    up: "M6 15l6-6 6 6",
+    down: "M6 9l6 6 6-6",
+    x: "M6 6l12 12M6 18 18 6",
+    jump: "M20 5v9H4m6-6-6 6 6 6",
+    book: "M12 6Q9 3 2 4v15q7-1 10 2 3-3 10-2V4q-7-1-10 2v15",
+    file: "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6",
+    table: "M3 4h18v16H3zM3 9h18M3 14h18M9 9v11",
+    json: "M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3"
+  };
+  function icon(name3) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    for (const [k2, v2] of Object.entries({ d: paths[name3], stroke: "currentColor", fill: "none", "stroke-width": "1.7", "stroke-linejoin": "round", "stroke-linecap": "round" })) path.setAttribute(k2, v2);
+    svg.append(path);
+    return svg;
+  }
+  function decorate() {
+    for (const el of document.querySelectorAll("[data-icon]")) {
+      el.prepend(icon(el.dataset.icon));
+      if (el.ariaLabel) el.title = el.ariaLabel;
+    }
+  }
+  function formatText(el, text2, query2) {
+    el.replaceChildren();
+    const severity2 = /\b(INFO|WARN|ERROR|DEBUG|FAIL|FATAL|WARNING)\b/.exec(text2);
+    if (!query2 && severity2) {
+      const span = document.createElement("span");
+      const word = severity2[0];
+      span.className = /ERROR|FAIL|FATAL/.test(word) ? "error" : word.startsWith("WARN") ? "warn" : word.toLowerCase();
+      span.textContent = word;
+      el.append(text2.slice(0, severity2.index), span, text2.slice(severity2.index + word.length));
+      return;
+    }
+    let from = 0;
+    for (let n2 = 0; query2 && n2 < 64; n2++) {
+      const at2 = text2.indexOf(query2, from);
+      if (at2 < 0) break;
+      const mark = document.createElement("mark");
+      mark.textContent = query2;
+      el.append(text2.slice(from, at2), mark);
+      from = at2 + query2.length;
+    }
+    el.append(text2.slice(from));
+  }
+  function compactRecord(el, line, profile2, query2) {
+    let time = "", level = "", message3 = "";
+    for (const field2 of line.parsed?.fields ?? []) {
+      const role2 = profile2?.mappings[field2.name] ?? alias(field2.name);
+      if (role2 === "Timestamp") time ||= field2.value;
+      if (role2 === "Severity") level ||= field2.value;
+      if (role2 === "Message") message3 ||= field2.value;
+    }
+    if (message3 === line.text && (time || level)) {
+      message3 = line.text.split("\n", 1)[0];
+      if (time && message3.startsWith(time)) message3 = message3.slice(time.length).replace(/^\s*\|?\s*/, "");
+      if (level && message3.startsWith(level)) {
+        message3 = message3.slice(level.length).trimStart();
+        message3 = message3.replace(/^\|\s*(?:\w+=\S+\s*\|\s*)?/, "").replace(/^\[[^\]]+\]\s+/, "");
+      }
+    }
+    let summary = [level, message3].filter(Boolean).join("  ") || line.text;
+    if (query2 && !summary.includes(query2) && !time.includes(query2)) {
+      const at2 = line.text.indexOf(query2);
+      if (at2 >= 0) summary = (at2 > 8 ? "\u2026" : "") + line.text.slice(Math.max(0, at2 - 8));
+    }
+    const title2 = document.createElement("span");
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    formatText(title2, summary.slice(0, 1024).replace(/\r?\n/g, " \u21B5 "), query2);
+    formatText(meta, time || "Byte " + fmt(line.offset), query2);
+    el.append(title2, meta);
   }
 
   // node_modules/@js-temporal/polyfill/dist/index.esm.js
@@ -11262,7 +11269,9 @@ MIT License, as follows:
   // viewer/payment.ts
   var dialog6 = $("payment");
   async function showPayment(load) {
-    dialog6.showModal();
+    if (!dialog6.open) dialog6.showModal();
+    const retry = button("retryCase");
+    retry.hidden = true;
     $("caseBody").hidden = true;
     $("caseStatus").textContent = "Reading sample records\u2026";
     $("calibration").open = false;
@@ -11278,7 +11287,7 @@ MIT License, as follows:
         corrected = adjust;
         button("observed").ariaPressed = String(!adjust);
         button("adjusted").ariaPressed = String(adjust);
-        $("caseHint").textContent = adjust ? "Checkout is the reference. Gateway " + correction(1) + " \xB7 Ledger " + correction(2) + ". The original records remain unchanged." : "Gateway starts before checkout. The lock timeout appears after the 502. Review the clock checks, then apply corrections.";
+        $("caseHint").textContent = adjust ? "The ledger timeout occurred 160 ms before HTTP 502. Gateway " + correction(1) + " \xB7 Ledger " + correction(2) + " relative to checkout. Original records are unchanged." : "Gateway starts before checkout. The lock timeout appears after the 502. Review the clock checks, then apply corrections.";
         $("caseEvents").replaceChildren();
         for (const e2 of [...trace].sort((a2, b2) => stamp(a2) - stamp(b2))) {
           const b2 = document.createElement("button");
@@ -11313,7 +11322,10 @@ MIT License, as follows:
         }
       }
       button("observed").onclick = () => draw2(false);
-      button("adjusted").onclick = () => draw2(true);
+      button("adjusted").onclick = () => {
+        draw2(true);
+        $("caseHint").scrollIntoView({ block: "nearest" });
+      };
       button("loadCase").onclick = () => {
         dialog6.close();
         for (const [i2, s2] of sources3.entries()) s2.clock.shift = corrected ? shifts[i2] : 0;
@@ -11323,7 +11335,11 @@ MIT License, as follows:
       $("caseBody").hidden = false;
       draw2(false);
     } catch (error) {
-      $("caseStatus").textContent = "Sample unavailable. " + String(error);
+      if (!dialog6.open) return;
+      $("caseStatus").textContent = "Could not read the sample. Retry or close this window to inspect the logs directly. " + String(error);
+      retry.hidden = false;
+      retry.onclick = () => void showPayment(load);
+      retry.focus();
     }
   }
 
@@ -12070,10 +12086,12 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
   var reveal;
   var sources2 = [];
   var narrow = matchMedia("(max-width:900px)");
+  var compact = matchMedia("(max-width:660px)");
   var grid = $("grid");
   var rail = input("rail");
   var query = input("query");
   var lineHeight = parseFloat(getComputedStyle(grid).lineHeight);
+  var walkthrough = false;
   var worker2;
   var current;
   var serial = 0;
@@ -12159,7 +12177,8 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
         if (reveal?.id === s2.id && reveal.row < s2.rows) {
           activate2(s2, reveal.row);
           reveal = void 0;
-        } else if (s2 === current && (old < visible() + 1 || !page.length)) render3();
+        } else if (s2 === current && old <= s2.selected && s2.selected < s2.rows) move(s2.selected);
+        else if (s2 === current && (old < visible() + 1 || !page.length)) render3();
         break;
       }
       case "page":
@@ -12317,6 +12336,8 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
   };
   function applyProfile(s2, old, p2) {
     if (!sources2.includes(s2)) return;
+    walkthrough = false;
+    $("example").hidden = true;
     resetTime(s2);
     reset2();
     notice();
@@ -12347,7 +12368,7 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     if (narrow.matches) $("workspace").classList.add("hide");
     $("filename").textContent = s2?.file.name ?? "No source selected";
     parserLabel();
-    $("example").hidden = !demo;
+    $("example").hidden = !walkthrough;
     $("empty").hidden = !!s2;
     grid.hidden = rail.hidden = !s2;
     list4();
@@ -12369,7 +12390,7 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     pageToken++;
     pending2 = -1;
     sources2.length = 0;
-    demo = paused = false;
+    walkthrough = demo = paused = false;
     input("files").value = "";
     reset2(true);
     notice();
@@ -12380,9 +12401,10 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     reset2(true);
     post({ op: "remove", id: s2.id });
     sources2.splice(sources2.indexOf(s2), 1);
+    walkthrough = false;
     activate2(current === s2 ? sources2[0] : current);
   }
-  function openFiles(files, example = false, lesson) {
+  function openFiles(files, example) {
     if (!files.length) return;
     closeAnalysis(true);
     closeTimeline();
@@ -12390,23 +12412,20 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     if (demo) clear2();
     reset2(true);
     notice();
-    demo = example;
+    walkthrough = demo = !!example;
     const added = files.map((file2) => newSource(file2, ++serial));
     sources2.push(...added);
-    if (lesson) {
-      added[lesson.id].selected = lesson.row;
-      for (const [i2, s2] of added.entries()) setSourceClock(s2, lesson.sources[i2].clock);
-      input("corrections").checked = true;
-    } else if (example) {
-      added[0].selected = 9;
-      added[1].selected = 2;
-      added[2].selected = 1;
-      added[0].marks.add(9);
-      added[1].marks.add(2);
+    if (example) {
+      for (const [i2, s2] of added.entries()) setSourceClock(s2, example[i2].clock);
+      for (const s2 of [added[0], added[2]]) {
+        s2.selected = 6;
+        s2.marks.add(s2.selected);
+      }
+      $("exampleLabel").textContent = "Try investigation";
     }
-    activate2(added[lesson?.id ?? 0]);
+    activate2(added[0]);
     if (paused) pause();
-    post({ op: "add", files: added.map(({ id, file: file2 }, i2) => ({ id, file: file2, profile: lesson?.sources[i2].profile })) });
+    post({ op: "add", files: added.map(({ id, file: file2 }, i2) => ({ id, file: file2, profile: example?.[i2].profile })) });
   }
   function pause() {
     if (running) return;
@@ -12478,7 +12497,8 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
       }
       const text2 = document.createElement("span");
       text2.className = "text";
-      formatText(text2, line.text.slice(0, 1024).replace(/\r?\n/g, " \u21B5 "), needle);
+      if (compact.matches) compactRecord(text2, line, s2.analysis?.profile, needle);
+      else formatText(text2, line.text.slice(0, 1024).replace(/\r?\n/g, " \u21B5 "), needle);
       if (line.warning || line.parsed?.warning) {
         row.title = line.warning || line.parsed?.warning || "";
         row.classList.add(row.title.startsWith("Column header") ? "columns" : "diagnostic");
@@ -12608,6 +12628,9 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     render3();
   }
   function hitStatus(bytes = 0) {
+    const help = $("searchHelp");
+    help.hidden = !needle || running || !!hits;
+    help.textContent = help.hidden ? "" : $("scope").selectedIndex && sources2.length > 1 ? "Check capitalization or switch to All sources." : "Check capitalization or use Search & analyze for more options.";
     $("hits").textContent = needle ? (hits ? fmt(ordinal || 1) + " / " + fmt(hits) : running ? "Searching" : "No matches") + (running ? " \xB7 " + Math.floor(100 * bytes / Math.max(scopeSize, 1)) + "%" : "") : "";
     button("prev").disabled = button("next").disabled = !hits;
     button("stop").hidden = !running;
@@ -12665,13 +12688,19 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     $("foot").textContent = outcome + " \xB7 " + w2.name;
     if (indexes) notice(outcome + (reused < items.length ? " \xB7 Rebuilt missing or incompatible indexes." : ""));
   });
-  var showExample = () => {
-    if (!sources2.length) openFiles(examples(), true);
-  };
+  function showExample() {
+    if (sources2.length) return;
+    const example = sampleSources();
+    openFiles(example.map((s2) => s2.file), example);
+  }
   button("demo").onclick = button("try").onclick = showExample;
-  button("example").onclick = () => void showPayment((sources3, id, row) => {
-    if (!demo) return;
-    openFiles(sources3.map((s2) => s2.file), true, { sources: sources3, id, row });
+  button("example").onclick = () => void showPayment((lesson, id, row) => {
+    if (!walkthrough) return;
+    reset2(true);
+    for (const [i2, s2] of sources2.entries()) setSourceClock(s2, lesson[i2].clock);
+    input("corrections").checked = true;
+    $("exampleLabel").textContent = "Review investigation";
+    activate2(sources2[id], row);
     grid.focus();
   });
   button("open").onclick = () => input("files").click();
@@ -12802,6 +12831,8 @@ dl{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.65rem}dt{font-siz
     else if (key === "b" && !e2.repeat && !(e2.target instanceof HTMLInputElement)) toggle();
   };
   new ResizeObserver(() => {
+    lineHeight = parseFloat(getComputedStyle(grid).lineHeight);
+    $("rowLabel").textContent = compact.matches ? "Summary" : "Source text";
     if (current?.rows) move(current.selected);
     else render3();
   }).observe(grid);
