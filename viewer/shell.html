@@ -56,7 +56,7 @@
 </div>
 </aside>
 <main>
-<section class="sample" aria-labelledby="sampleTitle">
+<section id="sample" class="sample" aria-labelledby="sampleTitle">
 <div><h2 id="sampleTitle">The missing payment</h2>
 <p>Trace an <strong>HTTP 502</strong> across three sample logs with different clocks.</p></div>
 <svg class="route" viewBox="0 0 360 62" role="img" aria-label="The sample transaction runs from Checkout through Gateway to Ledger">
@@ -70,6 +70,7 @@
 <g text-anchor="middle" fill="currentColor"><text x="42" y="51">Checkout</text><text x="180" y="51">Gateway</text><text x="318" y="51">Ledger</text></g>
 </svg>
 <button id="example" class="go" hidden><span id="exampleLabel">Try investigation</span><span data-icon="forward"></span></button>
+<button id="collapseSample" data-icon="up" aria-label="Collapse sample investigation" aria-controls="sample" aria-expanded="true"></button>
 </section>
 <div class="toolbar">
 <form id="search">
@@ -77,7 +78,7 @@
 <select id="scope" aria-label="Search scope"><option>All sources</option><option>This source</option></select>
 <button class="go" type="submit">Find</button>
 </form>
-<button id="advanced" title="Advanced search and analysis (Ctrl+Shift+F)">Search &amp; analyze</button>
+<button id="advanced" title="Advanced search and analysis (Ctrl+Shift+F)" aria-label="Search &amp; analyze" data-icon="filter"><span>Search &amp; analyze</span></button>
 <span id="hits" role="status"></span>
 <button id="prev" aria-label="Previous match" data-icon="up" disabled></button>
 <button id="next" aria-label="Next match" data-icon="down" disabled></button>
@@ -86,6 +87,7 @@
 </div>
 <div id="notice" hidden role="alert"></div>
 <div id="active">
+<button id="expandSample" data-icon="book" aria-label="Show sample investigation" aria-controls="sample" aria-expanded="false"></button>
 <span id="filename"></span>
 <button id="parser" title="Inspect format, field discovery and profiles" disabled>Parser</button>
 <span class="flex"></span><span id="linecount"></span>
@@ -333,19 +335,21 @@
 <dialog id="payment" aria-labelledby="caseTitle">
 <div class="profileBar"><h2>Sample investigation · TX-88492</h2><span class="flex"></span><button data-close data-icon="x" aria-label="Close investigation"></button></div>
 <h3 id="caseTitle">The missing payment</h3>
-<p>Checkout returned HTTP 502. Did the gateway reject the payment? Follow the transaction into the ledger and check the clocks before drawing a conclusion.</p>
+<p>Checkout returned HTTP 502. Did the gateway reject the payment, or did the ledger time out first?</p>
 <div id="caseStatus" role="status"></div>
 <button id="retryCase" class="go" hidden>Retry investigation</button>
 <div id="caseBody" hidden>
+<p id="clockSummary">Clock corrections relative to checkout <span id="clockOffsets"></span></p>
+<div class="profileBar"><h2>Event order · UTC</h2><span class="flex"></span><div id="clockMode" role="group" aria-label="Event time basis"><button id="observed" aria-pressed="true">Recorded</button><button id="adjusted" aria-pressed="false">Apply corrections</button></div></div>
+<p id="caseHint" role="status"></p>
+<div id="finding" hidden><p>The ledger reports a 5,000 ms lock wait and rollback. The adjusted sequence supports a timeout propagating through the gateway to checkout. These logs do not identify the lock holder or establish why the lock was unavailable.</p></div>
 <details id="calibration"><summary>Inspect clock evidence</summary>
 <p>Checkout uses ISO UTC. The gateway records day-first CSV dates in UTC. The ledger uses Unix milliseconds. All five clock checks represent simultaneous events in this fictional system. Corrections reverse each median offset relative to checkout.</p>
 <div id="checks"></div></details>
-<div class="profileBar"><h2>Event order · UTC</h2><span class="flex"></span><button id="observed" aria-pressed="true">Recorded</button><button id="adjusted" aria-pressed="false">Apply corrections</button></div>
-<p id="caseHint" role="status"></p>
 <div id="caseEvents" aria-label="Transaction events" role="group"></div>
 <div id="caseEvidence"><strong id="caseRecord"></strong><p id="caseLink"></p><pre id="caseRaw" tabindex="0"></pre></div>
-<div id="finding" hidden><h2>Finding</h2><p>The ledger reports a 5,000 ms lock wait and rollback. The adjusted sequence supports a timeout propagating through the gateway to checkout. These logs do not identify the lock holder or establish why the lock was unavailable.</p></div>
-<div class="profileBar"><small>Uses the selected clock settings in Timeline. Keeps your bookmarks and notes.</small><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
+<p id="caseAction"></p>
+<div class="profileBar"><button id="resetCase">Reset investigation</button><span class="flex"></span><button class="go" id="loadCase">Inspect in viewer</button></div>
 </div></dialog>
 <dialog id="guide"><h3>Keyboard shortcuts</h3><dl>
 <dt>R</dt><dd>Prepare an investigation report</dd><dt>Ctrl S</dt><dd>Save or restore a workspace</dd><dt>N</dt><dd>Annotate selected record</dd>
