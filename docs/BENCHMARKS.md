@@ -92,3 +92,34 @@ node --input-type=module -e "import {generate} from './benchmarks/fixture.mjs'; 
 ```
 
 Set `LM_FIXTURES` to that directory for `npm run bench:viewer`. Run `node benchmarks/viewer-replay.mjs fixtures/10240.log` to repeat the chunk experiment and viewer measurements.
+
+## Phase 16 adversarial tracing
+
+Use Node 22 or newer, install with `npm ci --no-audit --no-fund` and run from the project root.
+Select a Chrome channel with `LM_BROWSER` or set `LM_EXECUTABLE` to a Chromium executable.
+Use `LM_VIEWER` for an immutable standalone HTML file and `LM_BUILD` to identify its source revision.
+The npm command rebuilds the current checkout even when measuring a preserved viewer.
+After building, invoke `node benchmarks/adversarial-bench.mjs` directly to avoid another build.
+
+```sh
+npm run bench:adversarial -- --quick
+npm run bench:adversarial -- --pilot
+npm run bench:adversarial -- --quick --diagnostics
+npm run bench:adversarial -- --case alias4 --intermediate
+npm run bench:adversarial -- --primary --ten-only --repeat 3
+node benchmarks/adversarial-summary.mjs benchmarks/results/phase16-pilot.json
+```
+
+The size selectors run 16 MiB, 100 MiB, 1 and 5 GiB, or 10 GiB respectively. Omitting the size runs 16 MiB, 100 MiB and 10 GiB. Even repetitions reverse case order. Allow at least 13 GiB free for the full run. The runner creates a private subdirectory in `LM_FIXTURES` or the OS temporary directory and deletes only that directory after each case. Existing input files remain untouched. SHA-256 reads may warm the OS cache. The harness stores results after each case in `benchmarks/local/adversarial.json`. Set `LM_REPORT` to distinct paths to retain multiple runs. Pass two files to the summary command to compare median changes, with baseline first.
+
+Each run starts a fresh offline browser. Playwright fulfills the initial synthetic HTTPS navigation from the standalone HTML in memory. No server is involved. Extra requests fail the run. The harness captures the viewer's worker Blob and starts a dedicated instance. It obtains the checkout seed from a timeline request and traces in main, checkout, bridge order. The worker's first progress message measures initial index availability. Trace time covers the browser request and response. Navigation measures a separate page request. These timings exclude DOM rendering. Use `npm run bench:whole-trace -- --offline-https --ten-only` with and without `--mixed` for the UI controls. Omit `--offline-https` for the original file URL.
+
+The main source uses the structured mixed generator with LF-terminated 256-byte rows. Let N be its row count. JSON slots N−27, N−19 and N−3 link two request IDs through a correlation ID. The last record uses two JSON Unicode escapes. Row 133 contains the wrong role and N−11 carries a conflicting transaction. All three primary cases require identical four-hop evidence, complete coverage and exact navigation to (N−3) × 256 bytes.
+
+| Case | Difference |
+|---|---|
+| alias4 | Default aliases |
+| mapped4 | Same bytes, ignore requestId and assign wireRef to Request ID |
+| dense4 | Message-only decoys at row 5 and every 16,384 rows from 261, including the last partial block |
+
+Samples count actual File slices. Pass zero covers indexing, excluding seed lookup. Later passes begin at the worker's first progress notification for each frontier. Directory Blobs are excluded. Bytes are logical requests, independent of disk caching. Diagnostics wrap functions in the unminified worker bundle to count decodes, top-level parses, key extraction, interpretation, reconstruction and directory decisions. An absent directory metric means the filter was bypassed. Instrumentation adds overhead. Keep diagnostic results separate from timing comparisons. Windows memory sampling uses the existing process group sampler. Empty memory arrays on Linux mean unavailable.

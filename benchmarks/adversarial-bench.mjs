@@ -6,6 +6,7 @@ import os from 'node:os'
 import {createRequire} from 'node:module'
 import {chromium} from 'playwright-core'
 import {profile} from '../dist/parser.js'
+import {offlineViewer} from './offline-viewer.mjs'
 import {capture,measure} from './adversarial-worker.mjs'
 import {fixture,digest,primary} from './adversarial-fixture.mjs'
 import {verify} from './adversarial-check.mjs'
@@ -20,7 +21,7 @@ assert.ok(Number.isSafeInteger(repeat)&&repeat>0&&cases.every(n=>primary.include
 const sizes=args.includes('--ten-only')?[10240]:args.includes('--intermediate')?[1024,5120]:
   args.includes('--pilot')?[100]:args.includes('--quick')?[16]:[16,100,10240]
 const viewer=resolve(env.LM_VIEWER||'Log-Meridian.html')
-const report={date:new Date(),commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
+const report={diagnostics:args.includes('--diagnostics'),date:new Date(),commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
   viewer:await digest(viewer),build:env.LM_BUILD,node:process.version,playwright:createRequire(import.meta.url)('playwright-core/package.json').version,
   cpu:os.cpus()[0].model,ram:os.totalmem(),free:os.freemem(),os:os.type()+' '+os.release(),
   origin:'offline intercepted HTTPS',cache:'uncontrolled after hashing',memory:[],errors:[],runs:[]}
@@ -41,19 +42,9 @@ async function run(name,mib,iteration){
     report.browser=browser.version()
     stop=await sampleMemory(browser,report,()=>name+' '+mib+' '+iteration)
     const page=await browser.newPage({offline:true,serviceWorkers:'block'})
-    const url='https://demo.invalid/log-meridian/'
-    let loaded=false
-    await page.route('**/*',route=>{
-      if(!loaded&&route.request().url()===url){
-        loaded=true
-        return route.fulfill({path:viewer,contentType:'text/html'})
-      }
-      report.errors.push(route.request().url())
-      return route.abort()
-    })
     page.on('pageerror',e=>report.errors.push(String(e)))
-    await page.addInitScript(capture)
-    await page.goto(url)
+    await page.addInitScript(capture,report.diagnostics)
+    await offlineViewer(page,viewer,report.errors)
     await page.waitForSelector('#line6.selected')
     await page.evaluate(()=>{
       const input=document.createElement('input')

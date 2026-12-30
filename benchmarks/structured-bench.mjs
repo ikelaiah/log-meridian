@@ -1,3 +1,4 @@
+import {offlineViewer} from './offline-viewer.mjs'
 import {writeReport} from './report.mjs'
 import {chromium} from 'playwright-core'
 import {sampleMemory} from './memory.mjs'
@@ -24,10 +25,11 @@ const tenOnly=ladder&&process.argv.includes('--ten-only')
 const repeat5=ladder&&process.argv.includes('--io')&&process.argv.includes('--indexes')&&process.argv.includes('--repeat-5g')
 const csvOnly=process.argv.includes('--csv-only')
 const created=[]
-const browser=await chromium.launch({channel:process.env.LM_BROWSER||'chrome'})
-const page=await browser.newPage()
+const browser=await chromium.launch(process.env.LM_EXECUTABLE?{executablePath:process.env.LM_EXECUTABLE}:{channel:process.env.LM_BROWSER||'chrome'})
+const intercept=process.argv.includes('--offline-https')
+const page=await browser.newPage({offline:true,serviceWorkers:'block'})
 const io=process.argv.includes('--io')
-const report={date:new Date(),build:process.env.LM_BUILD,io,browser:browser.version(),cpu:os.cpus()[0].model,ram:os.totalmem(),os:os.release(),memory:[],errors:[],runs:[]}
+const report={origin:intercept?'offline intercepted HTTPS':'file',date:new Date(),build:process.env.LM_BUILD,io,browser:browser.version(),cpu:os.cpus()[0].model,ram:os.totalmem(),os:os.release(),memory:[],errors:[],runs:[]}
 const fileName=ladder?'performance-local.json':
   mixed?(intermediate?'mixed-intermediate.json':quick?'mixed-quick.json':'mixed-results.json'):
   quick?'structured-quick.json':release?'release-results.json':scale?'scale-results.json':analysis?'analysis-results.json':trace?'trace-results.json':timeline?'time-results.json':csvOnly?'csv-results.json':'structured-results.json'
@@ -610,7 +612,9 @@ try{
   const large=quick||csvOnly||intermediate?null:await file(10240,false)
   const extra=[]
   if(intermediate)for(const mib of [1024,5120])extra.push({mib,path:await file(mib,false)})
-  await page.goto(pathToFileURL(resolve(process.env.LM_VIEWER||'Log-Meridian.html')).href)
+  const viewer=resolve(process.env.LM_VIEWER||'Log-Meridian.html')
+  if(intercept)await offlineViewer(page,viewer,report.errors)
+  else await page.goto(pathToFileURL(viewer).href)
   await wait(()=>document.querySelector('.row'))
   await click('clear')
   stop=await sampleMemory(browser,report,()=>phase)
