@@ -7,6 +7,7 @@
   "scripts": {
     "build": "tsc && tsc -p viewer && node scripts/build.mjs",
     "test": "npm run build && node --test \"tests/*.test.mjs\"",
+    "bench:adversarial": "npm run build && node benchmarks/adversarial-bench.mjs",
     "bench:whole-trace": "npm run build && node benchmarks/structured-bench.mjs --release --io --ladder --whole-trace",
     "bench:libraries": "npm run build && node benchmarks/structured-bench.mjs --release --io --ladder --libraries",
     "bench:indexes": "npm run build && node benchmarks/structured-bench.mjs --release --io --ladder --indexes",
