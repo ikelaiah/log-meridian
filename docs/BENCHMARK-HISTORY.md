@@ -1,5 +1,7 @@
 # Log Meridian benchmark history
 
+[Phase 16 four-hop traces and clock measurements](PHASE-16.md)
+
 [Run benchmarks](BENCHMARKS.md#run-benchmarks) · [Latest results](BENCHMARKS.md#latest-results) · [Run the original lab](#run-the-lab-locally)
 
 Each section records the build and workload tested at that stage. References to the current viewer describe the build under test at the time. Disk caching, background activity and the distribution of matching records can affect timings even on the same machine.

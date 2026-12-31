@@ -123,3 +123,9 @@ The main source uses the structured mixed generator with LF-terminated 256-byte 
 | dense4 | Message-only decoys at row 5 and every 16,384 rows from 261, including the last partial block |
 
 Samples count actual File slices. Pass zero covers indexing, excluding seed lookup. Later passes begin at the worker's first progress notification for each frontier. Directory Blobs are excluded. Bytes are logical requests, independent of disk caching. Diagnostics wrap functions in the unminified worker bundle to count decodes, top-level parses, key extraction, interpretation, reconstruction and directory decisions. An absent directory metric means the filter was bypassed. Instrumentation adds overhead. Keep diagnostic results separate from timing comparisons. Windows memory sampling uses the existing process group sampler. Empty memory arrays on Linux mean unavailable.
+
+See the [Phase 16 report](PHASE-16.md) for the measurements and limitations. Use `--secondary` for the other 11 cases or `--all` for all 14. Use `--case NAME` for one workload.
+
+- mixed and jsonl use unmodified Phase 15 fixtures. json-map assigns context.requestId explicitly. ignored uses alias4 bytes with requestId disabled.
+- hot100 and hot101 spread 99 or 100 main matches evenly between rows 8 and N−24. A bridge contributes one more. Only hot100 reaches the last-row sentinel. hot-block puts a match in each block with at least 101 main matches. hot-exact and hot-cap replace the first 9,998 and 16,384 JSON rows to test complete and partial results.
+- clock-flat and clock-varied repeat a 16 MiB JSONL template with 16 timestamp slots per group, using zero or the group number modulo 4,096 as nanoseconds. Each policy runs a split query and a one-second range query starting at 2025-01-01 UTC. The oracle uses integer nanoseconds and independent UTC constants.
