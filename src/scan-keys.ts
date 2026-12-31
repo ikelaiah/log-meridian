@@ -6,13 +6,20 @@ import {keys,same,type Key} from './correlation.js'
 import type {TimelineEvent} from './protocol.js'
 import {interpret,recordClock,type Clock} from './time.js'
 
+// Mixed parsing synthesizes these fields (format classification, Syslog
+// priority/header and combined W3C date/time). Other mapped values retain
+// their source spelling subject to the usual numeric and escape guards.
+const derived=new Set(['logFormat','severity','facility','version','timestamp'])
+
 // A string is safe for the existing row-level byte check. An array can
 // only rule out whole blocks with the format's escape protections enabled.
 // Bound the work per block and fall back for transformed or derived fields.
 export function traceFilter(values:Set<string>,a:Analysis){
   const p=a.profile
   if(!special(p)&&values.size===1)return values.values().next().value??''
-  if(!values.size||values.size>8||grouped(p)||Object.keys(p.mappings).length)return ''
+  if(!values.size||values.size>8||grouped(p))return ''
+  const mapped=Object.keys(p.mappings)
+  if(mapped.length&&(p.format!=='mixed'||mapped.some(field=>derived.has(field))))return ''
   const ids=[...values]
   if(ids.some(v=>!/^[a-z0-9_.-]+$/i.test(v)||!/[a-df-z_]/i.test(v)))return ''
   return ids
@@ -34,10 +41,17 @@ export async function scanKey(file:Blob,id:number,a:Analysis,clock:Clock,match:K
 }
 
 /** Replay logical rows from an exact record boundary. A false return stops the scan. */
-export async function scanRecords(file:Blob,a:Analysis,selection:string|string[],alive:()=>boolean,progress:(bytes:number)=>void|Promise<void>,
+export async function scanRecords(file:Blob,a:Analysis,filterSpec:string|string[]|{mixedIds:string[]},alive:()=>boolean,progress:(bytes:number)=>void|Promise<void>,
   consume:(text:string,row:number,offset:number,length:number)=>boolean|void,chunkSize=scanSize,anchor={row:0,offset:0}){
   const {profile}=a
-  const literal=typeof selection==='string'?selection:''
+  // Only whole-file tracing already rejects mixed literal misses after
+  // decoding. Keep scanKey and structured query warning counts unchanged.
+  const mixed=typeof filterSpec==='object'&&!Array.isArray(filterSpec)
+  const selection=mixed?filterSpec.mixedIds:filterSpec
+  const single=mixed&&selection.length===1
+  const boundaries=single?a.directory?.boundaries:undefined
+  let block=0
+  const literal=typeof selection==='string'?selection:single?selection[0]:''
   let stopped=false
   const decoder=new TextDecoder()
   const overlap=lineLimit+2
@@ -57,6 +71,14 @@ export async function scanRecords(file:Blob,a:Analysis,selection:string|string[]
   }
   function possible(from:number,to:number){
     if(!filter)return true
+    if(single){
+      // Whole records arrive in ascending order. Trust only complete,
+      // escape-free mixed summaries. Older indexes and tails fail open.
+      if(!boundaries)return true
+      while(block<boundaries.length&&boundaries[block].end<=base+from)block++
+      const b=boundaries[block]
+      if(!b||b.end<base+to||b.oversized||b.escaped||b.mixedRisk!==false)return true
+    }
     if(json){
       if(escapeAt<from)escapeAt=next(92,from)
       if(escapeAt<to)return true

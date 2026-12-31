@@ -10,7 +10,7 @@ export type TraceProgress={pass:number,bytes:number,total:number,keys:number}
 export type TraceResult=NonNullable<Awaited<ReturnType<typeof traceFiles>>>
 
 // Mixed parsers can derive fields. Only reject literal misses for simple,
-// nonnumeric identifiers under built-in aliases. Keep escaped JSON and
+// nonnumeric identifiers with literal-preserving fields. Keep escaped JSON and
 // Syslog, XML character references, comments, CDATA and split text nodes.
 function mixedMiss(ids:string[]){
   return (text:string)=>{
@@ -51,8 +51,9 @@ export async function traceFiles(sources:Source[],seed:TimelineEvent,chosen:Key|
       const report=(bytes:number)=>progress({pass:passes,keys:frontier.size,bytes:before+bytes,total})
       report(0)
       const filter=traceFilter(values,a)
-      const miss=a.profile.format==='mixed'&&Array.isArray(filter)?mixedMiss(filter):undefined
-      const skipped=await scanRecords(file,a,filter,alive,report,(text,row)=>{
+      const mixed=a.profile.format==='mixed'&&Array.isArray(filter)?filter:undefined
+      const miss=mixed&&mixedMiss(mixed)
+      const skipped=await scanRecords(file,a,mixed?{mixedIds:mixed}:filter,alive,report,(text,row)=>{
         if(miss?.(text)||seen.has(id+'/'+row))return
         const parsed=parse(text,a.profile,a.headers,row,a.layouts)
         if(parsed.warning){c.skipped++;return}

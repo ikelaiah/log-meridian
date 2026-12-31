@@ -252,3 +252,41 @@ test('a replacement search during index read-ahead keeps correct hit and row coo
     else globalThis.self=previous
   }
 })
+
+test('mixed mappings skip absent blocks and preserve late, encoded and ignored fields',async()=>{
+  const filler='{"msg":"ordinary"}\n'.repeat(400)
+  const lines=[
+    '{"requestId":"ABCD"}','{"wire":"ABCD"}','{"wire":"\\u0041BCD"}',
+    '<e><wire>A&#66;CD</wire></e>','<e><wire>AB<n/>CD</wire></e>',
+    '<e><wire>A<!-- gap -->BCD</wire></e>','<e><wire>A<![CDATA[B]]>CD</wire></e>',
+    '{"msg":"ABCD"}','{"traceId":"ABCD"}','{"nested":{"late":"ABCD"}}',
+    '<14>1 - host api - - [meta wire="ABCD"]','wire=ABCD'
+  ]
+  const mappings={requestId:'Ignore',wire:'Request ID','nested.late':'Request ID','sd.meta.wire':'Request ID'}
+  for(const step of [37,128,256,1024]){
+    for(const values of [['ABCD'],['ABCD','WXYZ']]){
+      const result=await compareTrace(filler+lines.join('\n'),'mixed',values.map(id=>['Request ID',id]),mappings,step)
+      assert.deepEqual(result.rows,[401,402,403,404,405,406,409,410,411])
+      assert.ok(result.requested<result.size/3)
+    }
+  }
+})
+
+test('mixed byte rejection keeps unindexed tails, legacy blocks and split records',async()=>{
+  const lines=['other row','{"msg":"ABCD"}','{"wire":"ABCD"}','{"wire":"A\\u0042CD"}',
+    '<e><wire>A<node/>BCD</wire></e>','wire=ABCD']
+  const bytes=Buffer.from(lines.join('\r\n'))
+  const file=new Blob([bytes])
+  const a=analyse(bytes,'mixed.log',true,{...profile('mixed'),mappings:{wire:'Transaction ID'}})
+  const current=indexed(bytes,18,true).directory
+  for(const directory of [undefined,indexed(bytes,18).directory,current,
+    {...current,boundaries:current.boundaries.slice(0,2)}]){
+    for(const step of [1,9,29,60,128]){
+      const rows=[]
+      await scanRecords(file,{...a,directory},{mixedIds:['ABCD']},()=>true,()=>{},
+        (_,row)=>{rows.push(row)},step)
+      for(const n of [2,3,4,5])assert.ok(rows.includes(n))
+      if(directory===current)assert.ok(!rows.includes(0))
+    }
+  }
+})
