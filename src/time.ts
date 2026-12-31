@@ -122,7 +122,7 @@ function decode(value:string,c:Clock){
 }
 
 /** Original instant for a unique timestamp field in a successfully parsed query row.
- * Avoid building display strings for every record. Named zones, split fields and
+ * Avoid building display strings for every record. Regional zones, split fields and
  * date-order choices keep the full interpreter's ambiguity checks. */
 export function queryInstant(parsed:Parsed,c:Clock,stamp:string){
   if(c.time)return interpret(parsed,c).ns
@@ -137,9 +137,13 @@ export function queryInstant(parsed:Parsed,c:Clock,stamp:string){
   }
   const m=(value.includes('/')||/^[a-z]/i.test(value)?webDate(value):value).match(calendar)
   if(!m||!m[5])return
-  const zone=m[9]||c.zone
-  if(!zone&&!m[10]&&!m[11])return
-  if(m[1].length!==4||+m[1]<100||m[10]||m[11]||!/^(UTC|GMT|Z|[+-]\d\d:?\d\d)$/i.test(zone))
+  // A recorded UTC name overrides the source zone. Paired offsets
+  // still need the interpreter to reject conflicting evidence.
+  const named=m[10]||m[11]
+  if(named&&(m[9]||named!=='UTC'))return interpret(parsed,c).ns
+  const zone=named||m[9]||c.zone
+  if(!zone)return
+  if(m[1].length!==4||+m[1]<100||!/^(UTC|GMT|Z|[+-]\d\d:?\d\d)$/i.test(zone))
     return interpret(parsed,c).ns
   const hour=+m[5],minute=+m[6],second=+(m[7]||0),month=+m[3],day=+m[4]
   if(m[4].length>2||month<1||month>12||!day||hour>23||minute>59||second>59)return

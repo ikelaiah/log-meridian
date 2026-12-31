@@ -121,3 +121,31 @@ test('query timestamps agree with the evidence interpreter down to nanoseconds',
     }
   }
 })
+
+test('recorded UTC preserves nanoseconds, validity and conflicting offset evidence',()=>{
+  const source={...clock,zone:'America/New_York',shift:0}
+  const check=compileQuery(base).forSource({...ctx,clock:source})
+  for(const ts of ['2024-02-29T12:10:09.123456789[UTC]','1969-12-31T23:59:59.999999999 UTC',
+    '2025-02-29T01:00[UTC]','2025-01-01T12:00+04:00[UTC]','2025-01-01T12:00Z[UTC]',
+    '0099-01-01T12:00[UTC]','2025-11-02T01:30[America/New_York]']){
+    const line=JSON.stringify({ts})
+    const expected=interpret(parse(line,p),source).ns
+    const {time,subMs}=check(line,0)
+    assert.equal(time===undefined?undefined:BigInt(time)*1000000n+BigInt(subMs),expected,ts)
+  }
+})
+
+test('timestamp cache rotation retains clock isolation and unresolved values',()=>{
+  const query=compileQuery(base)
+  const checks=['earlier','later'].map(fold=>query.forSource({...ctx,clock:{...clock,fold}}))
+  for(let row=0;row<3100;row++){
+    const ts='2025-01-01T00:00:00.'+String(row).padStart(9,'0')+'Z'
+    for(const [i,check] of checks.entries()){
+      assert.equal(check(JSON.stringify({ts}),row).subMs,row)
+      if(row%511===0){
+        assert.equal(check('{"ts":"bad"}',row).time,undefined)
+        assert.equal(check('{"ts":"2025-11-02T01:30[America/New_York]"}',row).time,Date.UTC(2025,10,2,5+i,30))
+      }
+    }
+  }
+})

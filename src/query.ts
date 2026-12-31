@@ -84,7 +84,10 @@ export function compileQuery(query:Query){
       return value
     }
     const c={...clock,field:clock.field||candidate(a),shift:0}
-    const times=new Map<string,{time?:number,subMs?:number}>()
+    // Rotate two generations so a run of unique values cannot permanently
+    // prevent later repeated timestamps from being cached.
+    let times=new Map<string,{time?:number,subMs?:number}>()
+    let previous:typeof times|undefined
     return (text:string,row:number):Observation|undefined=>{
       let parsed:ReturnType<typeof parse>|undefined
       const fields=()=>{
@@ -118,7 +121,7 @@ export function compileQuery(query:Query){
       let time:number|undefined,subMs:number|undefined
       if(stamp&&stamp.type!=='null'&&!duplicate){
         const key=!c.time&&stamp.value.length<=150?stamp.value:''
-        const cached=key?times.get(key):undefined
+        const cached=key?times.get(key)??previous?.get(key):undefined
         if(cached)({time,subMs}=cached)
         else{
           const ns=queryInstant(parsed!,selected,stamp.value)
@@ -126,7 +129,13 @@ export function compileQuery(query:Query){
             time=Number(ns/1000000n)-(ns<0n&&ns%1000000n?1:0)
             subMs=Number(ns-BigInt(time)*1000000n)
           }
-          if(key&&times.size<1024)times.set(key,{time,subMs})
+          if(key){
+            if(times.size===512){
+              previous=times
+              times=new Map()
+            }
+            times.set(key,{time,subMs})
+          }
         }
       }
       if(from!==undefined&&(time===undefined||time<from)||to!==undefined&&(time===undefined||time>=to))return
