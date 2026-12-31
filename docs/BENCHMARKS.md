@@ -129,3 +129,30 @@ See the [Phase 16 report](PHASE-16.md) for the measurements and limitations. Use
 - mixed and jsonl use unmodified Phase 15 fixtures. json-map assigns context.requestId explicitly. ignored uses alias4 bytes with requestId disabled.
 - hot100 and hot101 spread 99 or 100 main matches evenly between rows 8 and N−24. A bridge contributes one more. Only hot100 reaches the last-row sentinel. hot-block puts a match in each block with at least 101 main matches. hot-exact and hot-cap replace the first 9,998 and 16,384 JSON rows to test complete and partial results.
 - clock-flat and clock-varied repeat a 16 MiB JSONL template with 16 timestamp slots per group, using zero or the group number modulo 4,096 as nanoseconds. Each policy runs a split query and a one-second range query starting at 2025-01-01 UTC. The oracle uses integer nanoseconds and independent UTC constants.
+
+## Phase 17 timestamp query pilot
+
+Compare the Phase 16 viewer at 353294b with 8977f62. Each pair used identical fixture digests, offline Chromium 156 and a fresh query worker per measurement. Times sum six queries over the same 100 MiB source (409,600 rows), covering three clock policies with and without a time range. They exclude indexing. All saved policy results matched after excluding timing, including sampled nanoseconds and first-page row identities.
+
+| Fixture | Baseline | Candidate | Time reduction |
+|---|---:|---:|---:|
+| clock-varied | [58.71 s](../benchmarks/results/phase17-baseline-varied.json) | [34.85 s](../benchmarks/results/phase17-candidate-varied.json) | 40.6% |
+| clock-flat | [32.08 s](../benchmarks/results/phase17-baseline-flat.json) | [29.52 s](../benchmarks/results/phase17-candidate-flat.json) | 8.0% |
+
+All six varied queries improved. Two flat queries took longer, including policy A unbounded (3.97 to 4.64 s). These are single pilot runs with uncontrolled host load. No Phase 17 10 GiB comparison was run.
+
+After building, run `node benchmarks/clock-cache.mjs` to isolate query costs. It checks 8,192 JSON rows per trial and prints three timings in milliseconds after warm-up. On Node 24.22.3 the median for unique bracketed UTC values fell from 620.54 to 37.72 ms. Eight recurring Tokyo instants after 2,048 distinct warm-up values fell from 1,220.59 to 25.98 ms. Unique Z timestamps took 38.19 and 42.74 ms respectively. The cache still holds at most 1,024 entries per source. New admissions and a second lookup on misses can cost more when every value is unique.
+
+To repeat the browser comparison, configure `LM_EXECUTABLE` or `LM_BROWSER` as above and run from the project root.
+
+```sh
+npm run build
+mkdir -p benchmarks/local
+for rev in 353294b 8977f62; do
+  git show "$rev:Log-Meridian.html" > "benchmarks/local/$rev.html"
+  for kind in flat varied; do
+    LM_VIEWER="benchmarks/local/$rev.html" LM_BUILD="$rev" LM_REPORT="benchmarks/local/$rev-$kind.json" \
+      node benchmarks/adversarial-bench.mjs --case "clock-$kind" --pilot
+  done
+done
+```

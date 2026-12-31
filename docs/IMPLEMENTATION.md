@@ -92,6 +92,8 @@ Parsed previews allow 16 KiB per record, 64 fields and 12 nesting levels. Oversi
 
 ### Structured filters
 
+Each source checker caches resolved and unresolved timestamps in two generations of up to 512 entries each. When the current generation fills, the next insertion retires the oldest generation. This allows repeated values to enter after an initial run of distinct timestamps. Split date and time fields bypass the cache. A recorded UTC name without an accompanying offset uses the validated fixed-zone query path for supported year-first dates. Regional zones and offset conflicts still use the evidence interpreter. See the [timestamp pilot](BENCHMARKS.md#phase-17-timestamp-query-pilot).
+
 The query worker counts matching records once each. Explicit role mappings take precedence over discovery and aliases. `@timestamp` remains a literal field name.
 
 - **Text** — Contains, equals and regex accept any matching non-null value. Excludes requires at least one value and rejects a record if any value contains the text. Null counts as absent. Ignore case applies to text.
