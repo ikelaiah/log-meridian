@@ -11,15 +11,21 @@ assert.ok(paths.length===1||paths.length===2,'Supply baseline JSON and optionall
 const reports=await Promise.all(paths.map(async path=>JSON.parse(await readFile(path,'utf8'))))
 const [base,candidate]=reports
 if(candidate){
+  assert.equal(!!candidate.diagnostics,!!base.diagnostics,'Separate diagnostic and timing samples')
   for(const key of ['browser','playwright','os','cpu','origin'])assert.equal(candidate[key],base[key],key)
 }
 function group(report){
+  assert.ok(report.runs.length,'Missing measurements')
+  assert.deepEqual(report.errors,[])
   const groups=new Map()
   for(const run of report.runs){
     if(run.status!=='passed'){
       console.error('Incomplete',run.name,run.mib,run.error)
       process.exitCode=1
       continue
+    }
+    for(const {policy,queries} of run.policies??[]){
+      for(const q of queries)run[policy+(q.bounded?'RangeMs':'AllMs')]=q.ms
     }
     const key=run.name+' '+run.mib+' MiB'
     if(!groups.has(key))groups.set(key,[])
@@ -34,7 +40,7 @@ for(const [name,runs] of before){
   for(const run of [...runs,...(other||[])])assert.equal(run.sha256,runs[0].sha256,name)
   console.log(name,'samples',runs.length,other?.length??'')
   const rows=[]
-  for(const key of ['firstMs','indexMs','indexMiBs','traceMs','totalMs','traceBytes','navigationMs','directoryBytes']){
+  for(const key of ['firstMs','indexMs','indexMiBs','traceMs','totalMs','traceBytes','navigationMs','directoryBytes','cancelMs','AAllMs','ARangeMs','BAllMs','BRangeMs','CAllMs','CRangeMs']){
     if(!runs.every(run=>Number.isFinite(run[key])))continue
     const a=distribution(runs.map(r=>r[key]))
     const row={key,...a}

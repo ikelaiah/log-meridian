@@ -78,12 +78,16 @@ export function capture(diagnostics){
         return wrap(source.slice(0,end)+'('+instrument.toString()+')();'+source.slice(end))
       }):wrap(blob)
     }
+    if(blob.type==='text/javascript'&&window.captureQuery){
+      window.queryURL=create.call(URL,blob)
+      window.captureQuery=false
+    }
     return create.call(URL,blob)
   }
 }
 
 // Use a separate instance of the exact worker embedded in the standalone HTML.
-export async function measure({profiles,rows}){
+export async function measure({profiles,groups,cancel}){
   const worker=new Worker(await window.benchURL)
   const input=document.querySelector('#bench')
   const files=Array.from(input.files,(file,id)=>({id,file,profile:profiles[id]}))
@@ -114,6 +118,38 @@ export async function measure({profiles,rows}){
     })
     const indexMs=now()-begin
     const directory=analysis[0].directory
+    if(groups){
+      const policies=[]
+      for(const [policy,order,fold] of [['A','',''],['B','DMY','earlier'],['C','MDY','later']]){
+        const setting={...clock,field:'eventTime',order,zone:order?'UTC':'',fold}
+        const windows=groups.map(start=>({id:0,count:16,start,clock:setting}))
+        const timeline=await ask({op:'timeline',token:1,windows},d=>d.op==='timeline')
+        const instants=timeline.events.map(({row,ns})=>({row,ns:ns?.toString()}))
+        const queries=[]
+        for(const bounded of [false,true]){
+          const from='2025-01-01T00:00:00',to='2025-01-01T00:00:01'
+          const query={rules:[],ignoreCase:false,any:false,from:bounded?from:'',to:bounded?to:'',split:bounded?'':to}
+          const sources=[{id:0,clock:setting,file:files[0].file,analysis:analysis[0]}]
+          const active=new Worker(window.queryURL)
+          try{
+            const start=now()
+            const {report,hits,skipped}=await new Promise((resolve,reject)=>{
+              active.onerror=e=>reject(Error(e.message))
+              active.onmessage=({data})=>{
+                if(data.kind==='error')reject(Error(data.message))
+                if(data.kind==='result')resolve(data)
+              }
+              active.postMessage({sources,query})
+            })
+            queries.push({bounded,ms:now()-start,skipped,count:report.total.count,unplaced:report.unplaced,
+              before:report.before.count,after:report.after.count,histogram:report.bins.reduce((n,b)=>n+b.count,0),
+              first:hits.map(h=>[h.id,h.row,h.time??null])})
+          }finally{active.terminate()}
+        }
+        policies.push({policy,instants,queries})
+      }
+      return {policies,samples,indexMs,firstMs}
+    }
     const seed=(await ask({op:'timeline',windows:[windows[1]],token:1},d=>d.op==='timeline')).events[0]
     const start=now()
     const {trace}=await ask({op:'timeline',token:2,windows,seed},d=>d.op==='timeline')
@@ -126,7 +162,19 @@ export async function measure({profiles,rows}){
     const last=events.filter(e=>e.id===0).at(-1)
     const nav=now()
     const line=last&&(await ask({op:'page',id:0,first:last.row,token:3},d=>d.op==='page')).lines[0]
-    return {firstMs,indexMs,traceMs,navigationMs:now()-nav,offset:line?.offset,number:line?.number,
-      blocks:directory.boundaries.length,directoryBytes:directory.bits.size,samples,stats,evidence}
+    const navigationMs=now()-nav
+    const timedSamples=samples.slice()
+    let restart,cancelMs
+    if(cancel){
+      await ask({op:'timeline',windows,token:4,seed},d=>d.op==='scanProgress'&&d.token===4)
+      const at=now()
+      worker.postMessage({op:'cancelScan',token:5})
+      const next=await ask({op:'timeline',windows:[windows[1]],token:6},d=>d.op==='timeline')
+      cancelMs=now()-at
+      if(next.token!==6)throw Error('Stale trace after cancel')
+      restart=next.events.map(e=>[e.id,e.row])[0]
+    }
+    return {firstMs,indexMs,traceMs,navigationMs,cancelMs,restart,offset:line?.offset,number:line?.number,
+      blocks:directory.boundaries.length,directoryBytes:directory.bits.size,samples:timedSamples,stats,evidence}
   }finally{worker.terminate()}
 }

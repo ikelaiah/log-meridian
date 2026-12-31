@@ -1,0 +1,881 @@
+{
+  "diagnostics": false,
+  "date": "2026-12-31T03:17:58.531Z",
+  "commit": "31c2de6364ba3bc8bb5a71c2fe0c8a06c5cf6bb3",
+  "viewer": "e802bacca65c0f6bda09a604953e4f872e7737036387f3f4764c4378270c8674",
+  "build": "31c2de6364ba3bc8bb5a71c2fe0c8a06c5cf6bb3",
+  "node": "v24.22.3",
+  "playwright": "1.55.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "ram": 35743723520,
+  "free": 34844045312,
+  "os": "Linux 6.18.64",
+  "origin": "offline intercepted HTTPS",
+  "cache": "uncontrolled after hashing",
+  "memory": [],
+  "errors": [],
+  "runs": [
+    {
+      "name": "alias4",
+      "mib": 16,
+      "iteration": 1,
+      "date": "2026-12-31T03:17:58.570Z",
+      "status": "passed",
+      "sha256": "ad946e19e2ce88143aaafc7760e2d6146218cc13478ddeee729aa06c87cb2439",
+      "firstMs": 174,
+      "indexMs": 748.7999999988824,
+      "traceMs": 809,
+      "navigationMs": 5.299999998882413,
+      "offset": 16776448,
+      "number": 65533,
+      "blocks": 5,
+      "directoryBytes": 20480,
+      "samples": [
+        {
+          "op": "sample",
+          "pass": 0,
+          "keys": 0,
+          "start": 81.80000000074506,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 16777216,
+              "calls": 5
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 648.0999999996275
+        },
+        {
+          "op": "sample",
+          "pass": 1,
+          "keys": 1,
+          "start": 784.4000000003725,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4128768,
+              "calls": 1
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 271.90000000037253
+        },
+        {
+          "op": "sample",
+          "pass": 2,
+          "keys": 1,
+          "start": 1056.4000000003725,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4194304,
+              "calls": 2
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 204.40000000037253
+        },
+        {
+          "op": "sample",
+          "pass": 3,
+          "keys": 1,
+          "start": 1261.9000000003725,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4128768,
+              "calls": 1
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 202
+        },
+        {
+          "op": "sample",
+          "pass": 4,
+          "keys": 1,
+          "start": 1464,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4128768,
+              "calls": 1
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 121.59999999962747
+        }
+      ],
+      "stats": {
+        "coverage": [
+          {
+            "id": 0,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          },
+          {
+            "id": 1,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          },
+          {
+            "id": 2,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          }
+        ],
+        "passes": 4,
+        "limited": false,
+        "conflicts": 1,
+        "frequent": 0,
+        "depthLimited": false,
+        "completed": 4
+      },
+      "evidence": [
+        {
+          "id": 1,
+          "row": 0,
+          "keys": [
+            {
+              "role": "Transaction ID",
+              "field": "transaction",
+              "value": "T-MERIDIAN-414",
+              "manual": false
+            }
+          ],
+          "kind": "Selected",
+          "reason": "Starting record"
+        },
+        {
+          "id": 2,
+          "row": 1,
+          "keys": [
+            {
+              "role": "Transaction ID",
+              "field": "transaction",
+              "value": "T-MERIDIAN-414",
+              "manual": false
+            },
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-173",
+              "manual": false
+            }
+          ],
+          "kind": "Verified ID",
+          "to": {
+            "role": "Transaction ID",
+            "field": "transaction",
+            "value": "T-MERIDIAN-414",
+            "manual": false
+          },
+          "reason": "Exact field match",
+          "parent": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65509,
+          "keys": [
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-173",
+              "manual": false
+            },
+            {
+              "role": "Correlation ID",
+              "field": "traceId",
+              "value": "COR-MER-246",
+              "manual": false
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Request ID",
+            "field": "requestId",
+            "value": "REQ-MER-173",
+            "manual": false
+          },
+          "reason": "Via 2 ID matches",
+          "parent": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65517,
+          "keys": [
+            {
+              "role": "Correlation ID",
+              "field": "traceId",
+              "value": "COR-MER-246",
+              "manual": false
+            },
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-359",
+              "manual": false
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Correlation ID",
+            "field": "traceId",
+            "value": "COR-MER-246",
+            "manual": false
+          },
+          "reason": "Via 3 ID matches",
+          "parent": [
+            0,
+            65509
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65533,
+          "keys": [
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-359",
+              "manual": false
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Request ID",
+            "field": "requestId",
+            "value": "REQ-MER-359",
+            "manual": false
+          },
+          "reason": "Via 4 ID matches",
+          "parent": [
+            0,
+            65517
+          ]
+        }
+      ],
+      "indexMiBs": 21.36752136755326,
+      "totalMs": 1557.7999999988824,
+      "traceBytes": 16581380
+    },
+    {
+      "name": "mapped4",
+      "mib": 16,
+      "iteration": 1,
+      "date": "2026-12-31T03:18:03.682Z",
+      "status": "passed",
+      "sha256": "ad946e19e2ce88143aaafc7760e2d6146218cc13478ddeee729aa06c87cb2439",
+      "firstMs": 112.20000000111759,
+      "indexMs": 389.90000000037253,
+      "traceMs": 1021.0999999996275,
+      "navigationMs": 7.300000000745058,
+      "offset": 16776448,
+      "number": 65533,
+      "blocks": 5,
+      "directoryBytes": 20480,
+      "samples": [
+        {
+          "op": "sample",
+          "pass": 0,
+          "keys": 0,
+          "start": 63.5,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 16777216,
+              "calls": 5
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 320.5
+        },
+        {
+          "op": "sample",
+          "pass": 1,
+          "keys": 1,
+          "start": 405.59999999962747,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4128768,
+              "calls": 1
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 417.90000000037253
+        },
+        {
+          "op": "sample",
+          "pass": 2,
+          "keys": 1,
+          "start": 824.5,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4194304,
+              "calls": 2
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 179.19999999925494
+        },
+        {
+          "op": "sample",
+          "pass": 3,
+          "keys": 1,
+          "start": 1003.7999999988824,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4128768,
+              "calls": 1
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 224.2000000011176
+        },
+        {
+          "op": "sample",
+          "pass": 4,
+          "keys": 1,
+          "start": 1228.0999999996275,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 4128768,
+              "calls": 1
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 196.5
+        }
+      ],
+      "stats": {
+        "coverage": [
+          {
+            "id": 0,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          },
+          {
+            "id": 1,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          },
+          {
+            "id": 2,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          }
+        ],
+        "passes": 4,
+        "limited": false,
+        "conflicts": 1,
+        "frequent": 0,
+        "depthLimited": false,
+        "completed": 4
+      },
+      "evidence": [
+        {
+          "id": 1,
+          "row": 0,
+          "keys": [
+            {
+              "role": "Transaction ID",
+              "field": "transaction",
+              "value": "T-MERIDIAN-414",
+              "manual": false
+            }
+          ],
+          "kind": "Selected",
+          "reason": "Starting record"
+        },
+        {
+          "id": 2,
+          "row": 1,
+          "keys": [
+            {
+              "role": "Transaction ID",
+              "field": "transaction",
+              "value": "T-MERIDIAN-414",
+              "manual": false
+            },
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-173",
+              "manual": false
+            }
+          ],
+          "kind": "Verified ID",
+          "to": {
+            "role": "Transaction ID",
+            "field": "transaction",
+            "value": "T-MERIDIAN-414",
+            "manual": false
+          },
+          "reason": "Exact field match",
+          "parent": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65509,
+          "keys": [
+            {
+              "role": "Request ID",
+              "field": "wireRef",
+              "value": "REQ-MER-173",
+              "manual": true
+            },
+            {
+              "role": "Correlation ID",
+              "field": "traceId",
+              "value": "COR-MER-246",
+              "manual": false
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Request ID",
+            "field": "wireRef",
+            "value": "REQ-MER-173",
+            "manual": true
+          },
+          "reason": "Via 2 ID matches",
+          "parent": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65517,
+          "keys": [
+            {
+              "role": "Correlation ID",
+              "field": "traceId",
+              "value": "COR-MER-246",
+              "manual": false
+            },
+            {
+              "role": "Request ID",
+              "field": "wireRef",
+              "value": "REQ-MER-359",
+              "manual": true
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Correlation ID",
+            "field": "traceId",
+            "value": "COR-MER-246",
+            "manual": false
+          },
+          "reason": "Via 3 ID matches",
+          "parent": [
+            0,
+            65509
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65533,
+          "keys": [
+            {
+              "role": "Request ID",
+              "field": "wireRef",
+              "value": "REQ-MER-359",
+              "manual": true
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Request ID",
+            "field": "wireRef",
+            "value": "REQ-MER-359",
+            "manual": true
+          },
+          "reason": "Via 4 ID matches",
+          "parent": [
+            0,
+            65517
+          ]
+        }
+      ],
+      "indexMiBs": 41.03616311870919,
+      "totalMs": 1411,
+      "traceBytes": 16581380
+    },
+    {
+      "name": "dense4",
+      "mib": 16,
+      "iteration": 1,
+      "date": "2026-12-31T03:18:09.041Z",
+      "status": "passed",
+      "sha256": "d1b2bff805b1c93081a7e50a9b714f2c87636c0f40c517c0c5ef96712fc89b61",
+      "firstMs": 160.59999999962747,
+      "indexMs": 415.59999999962747,
+      "traceMs": 1181,
+      "navigationMs": 4.400000000372529,
+      "offset": 16776448,
+      "number": 65533,
+      "blocks": 5,
+      "directoryBytes": 20480,
+      "samples": [
+        {
+          "op": "sample",
+          "pass": 0,
+          "keys": 0,
+          "start": 72.5,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 16777216,
+              "calls": 5
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 328
+        },
+        {
+          "op": "sample",
+          "pass": 1,
+          "keys": 1,
+          "start": 417.09999999962747,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 16777216,
+              "calls": 4
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 348
+        },
+        {
+          "op": "sample",
+          "pass": 2,
+          "keys": 1,
+          "start": 765.1999999992549,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 16777216,
+              "calls": 4
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 343.59999999962747
+        },
+        {
+          "op": "sample",
+          "pass": 3,
+          "keys": 1,
+          "start": 1109.0999999996275,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 16777216,
+              "calls": 4
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 279.69999999925494
+        },
+        {
+          "op": "sample",
+          "pass": 4,
+          "keys": 1,
+          "start": 1388.9000000003725,
+          "reads": {
+            "16.mixed.log": {
+              "bytes": 16777216,
+              "calls": 4
+            },
+            "checkout.jsonl": {
+              "bytes": 88,
+              "calls": 1
+            },
+            "bridge.csv": {
+              "bytes": 105,
+              "calls": 1
+            }
+          },
+          "ms": 206.59999999962747
+        }
+      ],
+      "stats": {
+        "coverage": [
+          {
+            "id": 0,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          },
+          {
+            "id": 1,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          },
+          {
+            "id": 2,
+            "raw": false,
+            "passes": 4,
+            "skipped": 0,
+            "stopped": false
+          }
+        ],
+        "passes": 4,
+        "limited": false,
+        "conflicts": 1,
+        "frequent": 0,
+        "depthLimited": false,
+        "completed": 4
+      },
+      "evidence": [
+        {
+          "id": 1,
+          "row": 0,
+          "keys": [
+            {
+              "role": "Transaction ID",
+              "field": "transaction",
+              "value": "T-MERIDIAN-414",
+              "manual": false
+            }
+          ],
+          "kind": "Selected",
+          "reason": "Starting record"
+        },
+        {
+          "id": 2,
+          "row": 1,
+          "keys": [
+            {
+              "role": "Transaction ID",
+              "field": "transaction",
+              "value": "T-MERIDIAN-414",
+              "manual": false
+            },
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-173",
+              "manual": false
+            }
+          ],
+          "kind": "Verified ID",
+          "to": {
+            "role": "Transaction ID",
+            "field": "transaction",
+            "value": "T-MERIDIAN-414",
+            "manual": false
+          },
+          "reason": "Exact field match",
+          "parent": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65509,
+          "keys": [
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-173",
+              "manual": false
+            },
+            {
+              "role": "Correlation ID",
+              "field": "traceId",
+              "value": "COR-MER-246",
+              "manual": false
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Request ID",
+            "field": "requestId",
+            "value": "REQ-MER-173",
+            "manual": false
+          },
+          "reason": "Via 2 ID matches",
+          "parent": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65517,
+          "keys": [
+            {
+              "role": "Correlation ID",
+              "field": "traceId",
+              "value": "COR-MER-246",
+              "manual": false
+            },
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-359",
+              "manual": false
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Correlation ID",
+            "field": "traceId",
+            "value": "COR-MER-246",
+            "manual": false
+          },
+          "reason": "Via 3 ID matches",
+          "parent": [
+            0,
+            65509
+          ]
+        },
+        {
+          "id": 0,
+          "row": 65533,
+          "keys": [
+            {
+              "role": "Request ID",
+              "field": "requestId",
+              "value": "REQ-MER-359",
+              "manual": false
+            }
+          ],
+          "kind": "Inferred",
+          "to": {
+            "role": "Request ID",
+            "field": "requestId",
+            "value": "REQ-MER-359",
+            "manual": false
+          },
+          "reason": "Via 4 ID matches",
+          "parent": [
+            0,
+            65517
+          ]
+        }
+      ],
+      "indexMiBs": 38.49855630417311,
+      "totalMs": 1596.5999999996275,
+      "traceBytes": 67109636
+    }
+  ],
+  "browser": "156.0.8078.79"
+}
