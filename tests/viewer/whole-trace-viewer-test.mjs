@@ -1,6 +1,6 @@
 import {chromium} from 'playwright-core'
 import {resolve} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {openViewer} from './open-viewer.mjs'
 import assert from 'node:assert/strict'
 
 const browser=await chromium.launch({channel:process.env.LM_BROWSER||'chrome'})
@@ -8,14 +8,13 @@ const page=await browser.newPage({offline:true,viewport:{width:1440,height:950}}
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(['warning','error'].includes(m.type()))errors.push(m.text())})
-page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
 const click=id=>page.locator('#'+id).click()
 const wait=fn=>page.waitForFunction(fn,null,{timeout:15000})
 const text=id=>page.locator('#'+id).innerText()
 const finish=()=>wait(()=>document.querySelector('#coverage').textContent.startsWith('Whole-file trace'))
 const snap=async name=>{if(process.env.LM_SHOTS)await page.screenshot({path:resolve(process.env.LM_SHOTS,name+'.png')})}
 try{
-  await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
+  await openViewer(page,errors)
   await wait(()=>document.querySelector('#line6.selected'))
   const id='T-414'
   const time='2026-01-02T03:04:05Z'

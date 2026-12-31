@@ -1,6 +1,6 @@
 import {chromium} from 'playwright-core'
 import {resolve} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {openViewer} from './open-viewer.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 
@@ -9,7 +9,6 @@ const page=await browser.newPage({viewport:{width:1440,height:900}})
 const errors=[]
 page.on('pageerror',e=>errors.push(String(e)))
 page.on('console',e=>{if(['warning','error'].includes(e.type()))errors.push(e.text())})
-page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
 const press=key=>page.keyboard.press(key)
 const click=id=>page.locator('#'+id).click()
 const wait=fn=>page.waitForFunction(fn,null,{timeout:15000})
@@ -41,7 +40,7 @@ const sizes=async selector=>{
   }
 }
 try{
-  await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
+  await openViewer(page,errors)
   await wait(()=>document.querySelector('#line6.selected'))
   await load(logs)
   await indexed()

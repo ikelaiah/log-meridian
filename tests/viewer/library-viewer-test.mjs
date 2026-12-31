@@ -1,6 +1,6 @@
 import {chromium} from 'playwright-core'
 import {resolve} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {openViewer} from './open-viewer.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 
@@ -8,7 +8,6 @@ const browser=await chromium.launch({channel:process.env.LM_BROWSER||'chrome'})
 const context=await browser.newContext({offline:true,viewport:{width:1440,height:900}})
 const page=await context.newPage()
 const errors=[]
-context.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
 context.on('weberror',e=>errors.push(e.error().message))
 const click=id=>page.locator('#'+id).click()
 const escape=()=>page.keyboard.press('Escape')
@@ -26,7 +25,7 @@ const snap=async label=>{
   if(process.env.LM_SHOTS)await page.screenshot({path:resolve(process.env.LM_SHOTS,label+'.png')})
 }
 try{
-  await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
+  await openViewer(page,errors)
   await ready()
   await click('advanced')
   await page.locator('#rules input').last().fill('ERROR')

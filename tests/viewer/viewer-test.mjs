@@ -1,7 +1,7 @@
 import {navigationFiles} from './navigation-fixture.mjs'
 import {chromium} from 'playwright-core'
 import {resolve} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {openViewer,hosted} from './open-viewer.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 
@@ -11,7 +11,6 @@ const page=await browser.newPage({viewport:{width:1440,height:900}})
 const errors=[]
 page.on('pageerror',e=>errors.push(String(e)))
 page.on('console',e=>{if(['warning','error'].includes(e.type()))errors.push(e.text())})
-page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
 const press=key=>page.keyboard.press(key)
 const click=id=>page.locator('#'+id).click()
 const wait=fn=>page.waitForFunction(fn,null,{timeout:15000})
@@ -69,14 +68,14 @@ async function checkHostedViewer(){
   }finally{await context.close()}
 }
 try{
-  await page.goto(pathToFileURL(resolve('Log-Meridian.html')).href)
+  await openViewer(page,errors)
   assert.equal(await page.title(),'Log Meridian · v'+version)
   await wait(()=>document.querySelector('#line6.selected'))
   await page.locator('#privacy').focus()
   await press('Enter')
   await page.waitForSelector('#handling:popover-open')
-  assert.match(await page.locator('#delivery').innerText(),/Local file/)
-  assert.equal(await page.locator('#demoLabel').isVisible(),false)
+  assert.match(await page.locator('#delivery').innerText(),hosted?/Hosted viewer.*viewer\.invalid/:/Local file/)
+  assert.equal(await page.locator('#demoLabel').isVisible(),hosted)
   assert.equal(await page.locator('#reviewLinks').isVisible(),false)
   assert.match(await page.locator('#handling').innerText(),/IndexedDB/)
   await press('b')
@@ -777,7 +776,7 @@ try{
   await press('Escape')
   await checkHostedViewer()
   assert.deepEqual(errors,[])
-  console.log('Offline viewer checks passed',browser.version())
+  console.log(hosted?'Hosted viewer checks passed':'Offline viewer checks passed',browser.version())
 }finally{
   await browser.close()
 }

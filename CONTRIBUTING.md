@@ -15,6 +15,8 @@ npm run test:viewer
 - `npm test` builds both TypeScript targets and the standalone viewer, then runs the Node tests in `tests/`. Use `npm run build` to rebuild on its own.
 - `npm run test:viewer` runs `tests/viewer/` against the local HTML in a temporary Chrome profile. It covers reloads, relinking, cancellation, annotations, privacy controls and storage failures. For Edge, set `LM_BROWSER=msedge`. For screenshots, point `LM_SHOTS` to an existing empty directory.
 
+If browser policy prevents file navigation, run `LM_TEST_ORIGIN=offline-https npm run test:viewer` in a POSIX shell. Playwright serves the built HTML in memory at a synthetic HTTPS origin with networking offline. This checks hosted delivery. Keep the default local file checks for release testing.
+
 Edit the TypeScript sources, viewer template and styles. The build regenerates `dist/` and `Log-Meridian.html`. Keep dependency versions pinned and retain license notices.
 
 ## Where to work

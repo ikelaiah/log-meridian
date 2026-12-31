@@ -50,7 +50,11 @@ The virtualized list displays short line prefixes. The detail pane shows up to 1
 
 On line-based sources of at least 8 MiB, block summaries let literal searches and identifier scans skip regions that cannot contain a requested value. Progress includes skipped regions. The filter budget is 16 MiB per source plus bounded metadata. Oversized rows and any tail beyond the directory remain in the scan. The index stores no list of transaction values.
 
-For **Mixed lines**, each eligible block adds a flag, up to 4,096 blocks. Older mixed indexes remain readable but require rebuilding to enable this optimization. The identifier scan shortcut applies to at most eight distinct simple ASCII IDs per pass using built-in mappings. The viewer keeps blocks where JSON Unicode escapes, XML numeric references, comments, processing instructions, CDATA or nested markup could hide the value. Short, numeric or non-ASCII IDs, custom mixed mappings and grouped records can require a full read.
+For **Mixed lines**, each eligible block adds a flag, up to 4,096 blocks. Older mixed indexes remain readable but require rebuilding to enable this optimization. The identifier scan shortcut applies to at most eight distinct simple ASCII IDs per pass using built-in aliases or mappings to fields that preserve literal spelling. The viewer keeps blocks where JSON Unicode escapes, XML numeric references, comments, processing instructions, CDATA or nested markup could hide the value. Short, numeric or non-ASCII IDs, mappings involving synthesized fields and grouped records can require a full read.
+
+The mixed parser can synthesize `logFormat`, `timestamp`, `severity`, `facility` and `version`. Mapping any of them disables this shortcut. Keep this list in `src/scan-keys.ts` current when introducing derived fields. The filter checks the active profile on every pass, including mappings for fields outside the initial sample. It stores no additional data in the directory or saved indexes.
+
+For a single eligible identifier, a whole-file trace can check raw bytes before decoding each record fully covered by a block without escapes, markup risk or oversized rows. A forward cursor follows block boundaries. Missing or uncertain coverage retains the decoded check. Only the parser and correlation rules can establish a link.
 
 ## Record discovery and framing
 
